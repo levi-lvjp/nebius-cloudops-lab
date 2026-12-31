@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -671,8 +671,8 @@
 
     <div class="progress-box">
       <div class="progress-row">
-        <span>情境題掌握度</span>
-        <strong id="scoreText">0 / 12</strong>
+        <span>章節情境題掌握度</span>
+        <strong id="scoreText">0 / 32</strong>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -680,7 +680,7 @@
     </div>
 
     <div>
-      <div class="nav-group-label">MVP 已開放模組</div>
+      <div class="nav-group-label">完整考綱模組（全開放）</div>
       <div class="nav-list" id="navActive">
         <button class="nav-item active" data-mod="m0">
           <span>Module 0: 物理地基</span>
@@ -690,26 +690,26 @@
           <span>Module 1: GPU Clusters</span>
           <span class="nav-meta">~35%</span>
         </button>
+        <button class="nav-item" data-mod="m2">
+          <span>Module 2: Automation &amp; Maint</span>
+          <span class="nav-meta">~25%</span>
+        </button>
+        <button class="nav-item" data-mod="m3">
+          <span>Module 3: Security &amp; Billing</span>
+          <span class="nav-meta">~20%</span>
+        </button>
+        <button class="nav-item" data-mod="m4">
+          <span>Module 4: Training &amp; Inference</span>
+          <span class="nav-meta">~20%</span>
+        </button>
       </div>
     </div>
 
     <div>
-      <div class="nav-group-label">下一批更新模組</div>
+      <div class="nav-group-label">考前全真檢核</div>
       <div class="nav-list" id="navNext">
-        <button class="nav-item locked" data-mod="m2">
-          <span>Module 2: Automation &amp; Maint</span>
-          <span class="nav-meta">~25%</span>
-        </button>
-        <button class="nav-item locked" data-mod="m3">
-          <span>Module 3: Security &amp; Billing</span>
-          <span class="nav-meta">~20%</span>
-        </button>
-        <button class="nav-item locked" data-mod="m4">
-          <span>Module 4: Training &amp; Inference</span>
-          <span class="nav-meta">~20%</span>
-        </button>
-        <button class="nav-item locked" data-mod="mock">
-          <span>Timed Mock Exam</span>
+        <button class="nav-item" data-mod="mock">
+          <span>Timed Mock Exam (25 題)</span>
           <span class="nav-meta">60m</span>
         </button>
       </div>
@@ -759,10 +759,39 @@ const MODULES = {
       { id: "m1_quiz", label: "1.6 模擬考題 (8題)" }
     ]
   },
-  m2: { badge: "Module 2 · Automation & Maintenance (~25%)", chapters: [{ id: "coming_m2", label: "即將推出" }] },
-  m3: { badge: "Module 3 · Security, Compliance & Billing (~20%)", chapters: [{ id: "coming_m3", label: "即將推出" }] },
-  m4: { badge: "Module 4 · Training & Inference (~20%)", chapters: [{ id: "coming_m4", label: "即將推出" }] },
-  mock: { badge: "Timed Mock Exam · 60 min", chapters: [{ id: "coming_mock", label: "即將推出" }] }
+  m2: {
+    badge: "Module 2 · Automation & Maintenance (~25%)",
+    chapters: [
+      { id: "m2_iac", label: "2.1 Terraform & CLI" },
+      { id: "m2_maint", label: "2.2 維護與 Cordon/Drain" },
+      { id: "m2_health", label: "2.3 GPU/IB 故障升級" },
+      { id: "m2_obs", label: "2.4 Observability 儀表板" },
+      { id: "m2_quiz", label: "2.5 模擬考題 (7題)" }
+    ]
+  },
+  m3: {
+    badge: "Module 3 · Security, Compliance & Billing (~20%)",
+    chapters: [
+      { id: "m3_hier", label: "3.1 Tenant/Project/Region" },
+      { id: "m3_iam", label: "3.2 IAM Groups & Roles" },
+      { id: "m3_sec", label: "3.3 SecretStash & 責任邊界" },
+      { id: "m3_bill", label: "3.4 Billing 與 Cost Hygiene" },
+      { id: "m3_quiz", label: "3.5 模擬考題 (7題)" }
+    ]
+  },
+  m4: {
+    badge: "Module 4 · Training & Inference (~20%)",
+    chapters: [
+      { id: "m4_orch", label: "4.1 編排模型選擇器" },
+      { id: "m4_sop", label: "4.2 Soperator (Slurm)" },
+      { id: "m4_pipe", label: "4.3 端到端資料管線" },
+      { id: "m4_quiz", label: "4.4 模擬考題 (6題)" }
+    ]
+  },
+  mock: {
+    badge: "Timed Mock Exam · 60 min · 25 Questions",
+    chapters: [{ id: "mock_exam", label: "全真模擬考 (25題)" }]
+  }
 };
 
 let currentMod = "m0";
@@ -943,13 +972,19 @@ const ALL_QUIZZES = {
 };
 
 function updateScoreUI() {
-  const allQs = [...ALL_QUIZZES.m0, ...ALL_QUIZZES.m1];
+  const allQs = [
+    ...(ALL_QUIZZES.m0 || []),
+    ...(ALL_QUIZZES.m1 || []),
+    ...(ALL_QUIZZES.m2 || []),
+    ...(ALL_QUIZZES.m3 || []),
+    ...(ALL_QUIZZES.m4 || [])
+  ];
   let correct = 0;
   allQs.forEach(q => {
     if (savedAnswers[q.id] === q.ans) correct++;
   });
   document.getElementById("scoreText").textContent = `${correct} / ${allQs.length}`;
-  document.getElementById("progressFill").style.width = `${Math.round((correct / allQs.length) * 100)}%`;
+  document.getElementById("progressFill").style.width = `${allQs.length ? Math.round((correct / allQs.length) * 100) : 0}%`;
 }
 
 function stopAnimation() {
@@ -999,15 +1034,22 @@ function navFooterHTML() {
   const mod = MODULES[currentMod];
   const hasPrev = currentChapterIdx > 0;
   const hasNext = currentChapterIdx < mod.chapters.length - 1;
-  const isEndM0 = currentMod === "m0" && !hasNext;
+  const nextModMap = {
+    m0: { id: "m1", label: "進入 Module 1: GPU Clusters (~35%) →" },
+    m1: { id: "m2", label: "進入 Module 2: Automation & Maintenance (~25%) →" },
+    m2: { id: "m3", label: "進入 Module 3: Security & Billing (~20%) →" },
+    m3: { id: "m4", label: "進入 Module 4: Training & Inference (~20%) →" },
+    m4: { id: "mock", label: "開始 60 分鐘全真模擬考 (25題) →" }
+  };
+  const nextMod = nextModMap[currentMod];
   return `
     <div class="stage-nav">
       <button class="ctrl-btn" ${hasPrev ? "" : "disabled style='opacity:.4;cursor:default'"} onclick="stepChapter(-1)">← 上一節</button>
       <span style="font-size:12px;color:var(--text-dim);font-family:var(--font-mono)">${currentChapterIdx + 1} / ${mod.chapters.length}</span>
       ${hasNext
         ? `<button class="ctrl-btn primary" onclick="stepChapter(1)">下一節 →</button>`
-        : isEndM0
-          ? `<button class="ctrl-btn primary" onclick="selectModule('m1', 0)">進入 Module 1: GPU Clusters (~35%) →</button>`
+        : nextMod
+          ? `<button class="ctrl-btn primary" onclick="selectModule('${nextMod.id}', 0)">${nextMod.label}</button>`
           : `<button class="ctrl-btn" onclick="selectModule('m0', 0)">回到 Module 0 複習</button>`
       }
     </div>
@@ -1081,6 +1123,21 @@ function renderScene() {
   else if (chId === "m1_k8s") renderM1K8s(stage);
   else if (chId === "m1_health") renderM1Health(stage);
   else if (chId === "m1_quiz") renderQuizScene(stage, "m1", "Module 1 模擬考題 (Domain 2 · ~35%)", "這 8 題對應官方 Domain 2 全部核心技能與常見陷阱（Distractors）。建議每題先自己判斷「第一步做什麼 / 哪個服務最合適」，再點選核對。");
+  else if (chId === "m2_iac") renderM2IaC(stage);
+  else if (chId === "m2_maint") renderM2Maintenance(stage);
+  else if (chId === "m2_health") renderM2Health(stage);
+  else if (chId === "m2_obs") renderM2Obs(stage);
+  else if (chId === "m2_quiz") renderQuizScene(stage, "m2", "Module 2 模擬考題 (Domain 4 · ~25%)", "涵蓋 Terraform Drift、計畫維護與 Cordon/Drain、GPU Xid/ECC 升級邊界、Observability 三支柱與瓶頸診斷。");
+  else if (chId === "m3_hier") renderM3Hierarchy(stage);
+  else if (chId === "m3_iam") renderM3Iam(stage);
+  else if (chId === "m3_sec") renderM3Sec(stage);
+  else if (chId === "m3_bill") renderM3Billing(stage);
+  else if (chId === "m3_quiz") renderQuizScene(stage, "m3", "Module 3 模擬考題 (Domain 1 · ~20%)", "涵蓋 Tenant/Project/Region 鐵律、IAM Groups 與三大角色、Service Accounts、SecretStash、靜態加密迷思與成本治理。");
+  else if (chId === "m4_orch") renderM4Orch(stage);
+  else if (chId === "m4_sop") renderM4Soperator(stage);
+  else if (chId === "m4_pipe") renderM4Pipeline(stage);
+  else if (chId === "m4_quiz") renderQuizScene(stage, "m4", "Module 4 模擬考題 (Domain 3 · ~20%)", "涵蓋編排模型選擇、Soperator (Slurm-on-Kubernetes) 即時操作、The Jail 共享根檔案系統、自動自癒與推論服務。");
+  else if (chId === "mock_exam") renderMockExam(stage);
   else renderComingSoon(stage, chId);
 }
 
@@ -2364,6 +2421,1721 @@ function renderComingSoon(stage, chId) {
 }
 
 /* =========================================================
+   MODULES 2, 3, 4: DEEP SCENES & HARD SCENARIO QUIZZES
+   ========================================================= */
+
+Object.assign(ALL_QUIZZES, {
+  m2: [
+    {
+      id: "q_m2_1",
+      tag: "DOMAIN 4 · TERRAFORM & DRIFT",
+      q: "An engineer manually changed a GPU VM's security group in the Nebius Console, while your team manages that project using Terraform. What is the safest first step to inspect the discrepancy before making changes?",
+      opts: [
+        "Run 'terraform destroy' immediately and rebuild the entire project from scratch.",
+        "Run 'terraform plan' to compare the Terraform configuration and state against the actual cloud resources without modifying anything.",
+        "Delete the terraform.tfstate file so Terraform forgets the old infrastructure.",
+        "Reboot the GPU VM so it resets its own Terraform state."
+      ],
+      ans: 1,
+      exp: "`terraform plan` 是只讀的乾跑（Dry Run），會把實際雲端狀態與程式碼/State 比對並列出所有差異（Drift）。切忌直接 `destroy` 或刪除 `tfstate`（刪除 state 會讓 Terraform 失去追蹤所有資源的能力）。"
+    },
+    {
+      id: "q_m2_2",
+      tag: "DOMAIN 4 · PLANNED MAINTENANCE",
+      q: "Nebius schedules a planned host maintenance event affecting one of your Managed Kubernetes GPU worker nodes running an active training workload. What is the correct operational sequence?",
+      opts: [
+        "Hard power-off the VM immediately without notifying Kubernetes.",
+        "Check maintenance details via 'nebius maintenance', cordon the node to prevent new pods, gracefully drain workloads, and reschedule/proceed with maintenance.",
+        "Delete the entire Kubernetes cluster and recreate it in another region.",
+        "Change the node's SSH username to 'root' to bypass maintenance."
+      ],
+      ans: 1,
+      exp: "標準計畫維護流程：透過 `nebius maintenance` 查看受影響資源與時間窗口 → `kubectl cordon` 阻止新 Pod 排程進來 → `kubectl drain` 優雅排空現有工作負載 → 進行維護或重新排程窗口，避免訓練中途硬當機。"
+    },
+    {
+      id: "q_m2_3",
+      tag: "DOMAIN 4 · GPU HEALTH EVENTS",
+      q: "Monitoring alerts fire on GPU Node 3 showing repeated uncorrectable ECC memory errors and NVIDIA Xid hardware faults. A simple pod restart does not fix it. What should you do?",
+      opts: [
+        "Keep scheduling pods onto Node 3 until the GPU stops responding completely.",
+        "Cordon and drain Node 3 to isolate it from workloads, collect diagnostic logs/metrics, replace or reboot per runbook, and escalate the physical hardware fault to Nebius Support.",
+        "Modify the training learning rate in Python to hide the ECC errors.",
+        "Attach a larger Object Storage bucket to replace the faulty GPU VRAM."
+      ],
+      ans: 1,
+      exp: "不可修正的 ECC 與硬體級 Xid 錯誤代表實體 GPU 記憶體損壞。CloudOps 必須立即 Cordon + Drain 隔離壞節點避免汙染訓練任務，保存日誌並依 Runbook 替換節點或上報（Escalate）給 Nebius 處理實體硬體。"
+    },
+    {
+      id: "q_m2_4",
+      tag: "DOMAIN 4 · OBSERVABILITY TRIAGE",
+      q: "During a multi-node training run, your Observability dashboard shows: GPU Utilization dropped from 95% to 18%, GPU VRAM is full, Disk I/O is flat, and InfiniBand RX/TX throughput fell sharply while Ethernet TCP traffic spiked. What is the most likely issue?",
+      opts: [
+        "The Object Storage lifecycle policy deleted the training dataset.",
+        "An InfiniBand / RDMA interconnect or Network Operator failure caused collective communication (NCCL) to fall back to slow Ethernet.",
+        "The user's IAM role was changed from Owner to Editor.",
+        "The boot disk ran out of free space."
+      ],
+      ans: 1,
+      exp: "看懂指標組合：Disk I/O 平穩排除儲存瓶頸；InfiniBand 流量驟降同時 Ethernet TCP 暴增、GPU 利用率暴跌，這是典型的 **InfiniBand/RDMA 斷線退回慢速 TCP/IP** 特徵。"
+    },
+    {
+      id: "q_m2_5",
+      tag: "DOMAIN 4 · STORAGE VS NETWORK DIAGNOSIS",
+      q: "A single-node GPU job has low GPU utilization (20%), high CPU iowait, and Disk Read Latency is spiking while network traffic is minimal. Where is the bottleneck?",
+      opts: [
+        "InfiniBand fabric routing",
+        "Storage I/O throughput/latency (data loading cannot feed the GPU fast enough)",
+        "Kubernetes Control Plane API rate limit",
+        "IAM Access Permit propagation"
+      ],
+      ans: 1,
+      exp: "單機任務不走多機 InfiniBand；高 CPU iowait + Disk Read Latency 飆高 + GPU 低利用率，100% 是**儲存讀取瓶頸（Data Starvation）**。解法是將熱資料移至 Local NVMe 快取或提升資料管線平行讀取。"
+    },
+    {
+      id: "q_m2_6",
+      tag: "DOMAIN 4 · OBSERVABILITY PILLARS",
+      q: "A training pod crashed 10 minutes ago and restarted. Which part of the Nebius Observability stack should you check first to see the exact Python/CUDA stack trace that caused the crash?",
+      opts: [
+        "Billing export reports in the Manage console",
+        "Centralized Logs (e.g., pod logs / previous container logs in Observability Logging)",
+        "VPC private IPv4 address pool configuration",
+        "IAM group membership list"
+      ],
+      ans: 1,
+      exp: "Metrics（指標）告訴你「什麼時候出事、利用率掉了多少」；Alerts（告警）負責通知你；而要看具體報錯堆疊（Stack Trace / OOM / CUDA Error），第一步一定是查 **Logs（日誌）**。"
+    },
+    {
+      id: "q_m2_7",
+      tag: "DOMAIN 4 · RUNBOOK & ESCALATION",
+      q: "As an AI CloudOps Engineer, you followed the standard runbook for a degraded InfiniBand link across multiple physical nodes in a GPU cluster, but the fabric error persists at the physical switch layer. What is your next move?",
+      opts: [
+        "Redesign the cluster architecture to run without InfiniBand permanently.",
+        "Escalate the incident to Nebius Support with cluster IDs, affected node IDs, timestamps, and diagnostic outputs.",
+        "Ignore the alert because jobs will eventually finish over Ethernet.",
+        "Delete the tenant and create a new company account."
+      ],
+      ans: 1,
+      exp: "官方 Role Description 明確界定：CloudOps 工程師負責執行標準 Runbook、收集證據並**在底層平台/實體硬體超出權限時準確上報（Escalate）**，而不是擅自大改架構或放任不管。"
+    }
+  ],
+
+  m3: [
+    {
+      id: "q_m3_1",
+      tag: "DOMAIN 1 · RESOURCE HIERARCHY",
+      q: "You accidentally created a new empty Nebius Project in the wrong region (us-central1 instead of eu-north1). How do you fix this?",
+      opts: [
+        "Open Project Settings and edit the region dropdown to eu-north1.",
+        "Delete the empty project and recreate a new project bound to eu-north1.",
+        "Move the project into a different IAM group to change its region.",
+        "Submit a Terraform apply to migrate the project's region in place."
+      ],
+      ans: 1,
+      exp: "Nebius 鐵律：每個 Project 在建立時即永久綁定單一 Region，**建立後無法修改 Region**。如果裡面還是空的，正確做法是直接刪除並在正確的 Region 重新建立。"
+    },
+    {
+      id: "q_m3_2",
+      tag: "DOMAIN 1 · PROJECT DELETION",
+      q: "You want to delete an old staging project to clean up your tenant, but the delete operation fails. What is the most likely reason?",
+      opts: [
+        "The project still contains active or leftover resources (such as disks, buckets, or VMs) that must all be removed first.",
+        "Projects can never be deleted once created.",
+        "You must first enable InfiniBand before deleting a project.",
+        "Your SSH private key is missing from your laptop."
+      ],
+      ans: 0,
+      exp: "Project 只有在內部**所有資源全部移除清空後**才能刪除。只要還殘留一顆未刪的硬碟、一個 Bucket 或一台停止中的 VM，刪除 Project 就會被擋下。"
+    },
+    {
+      id: "q_m3_3",
+      tag: "DOMAIN 1 · IAM MODEL",
+      q: "How are permissions granted to users and service accounts in Nebius AI Cloud IAM?",
+      opts: [
+        "Permissions are attached directly to each individual user's email address.",
+        "Users and service accounts inherit permissions through IAM Groups, using Access Permits that bind a Role to a Resource for that Group.",
+        "By sharing the tenant Owner's password across the DevOps team.",
+        "By putting API keys inside a public Object Storage bucket."
+      ],
+      ans: 1,
+      exp: "Nebius IAM 核心原則：**權限永遠透過 Group 流動**。Access Permit 將「Role + Resource」綁定並授予給一個 Group，所有加入該 Group 的 User 或 Service Account 自動繼承權限。"
+    },
+    {
+      id: "q_m3_4",
+      tag: "DOMAIN 1 · IAM ROLES",
+      q: "A junior engineer needs to create and manage GPU VMs and storage in the dev project, but must NOT be allowed to grant or modify IAM access for other team members. Which built-in role should their group receive?",
+      opts: [
+        "Viewer",
+        "Editor",
+        "Owner",
+        "Billing Auditor"
+      ],
+      ans: 1,
+      exp: "三大內建角色邊界必考：`Viewer` 只能讀不能改；`Editor` 可以建立與管理資源，但**不能管理他人權限**；`Owner` 擁有完全控制權包含權限授予。這題精準對應 **Editor**。"
+    },
+    {
+      id: "q_m3_5",
+      tag: "DOMAIN 1 · AUTOMATION & SECRETS",
+      q: "A nightly automated training pipeline needs to read datasets from a private Object Storage bucket and call an external API using a token. What is the secure Nebius best practice?",
+      opts: [
+        "Use a shared team personal login and bake the API token into the Docker image.",
+        "Make the Object Storage bucket public and commit the API token to a private Git repo.",
+        "Create a dedicated Service Account in a least-privilege IAM Group for bucket access, store the API token in SecretStash (formerly MysteryBox), and inject it at runtime.",
+        "Send the token via Slack to the cluster admin every night."
+      ],
+      ans: 2,
+      exp: "自動化工作負載永遠使用 **Service Account + 最小權限 Group**；機密金鑰放進 **SecretStash（原 MysteryBox）** 於執行期動態注入，嚴禁寫死在 Docker Image、Git 程式碼或聊天室，也絕不可把 Bucket 設為 Public。"
+    },
+    {
+      id: "q_m3_6",
+      tag: "DOMAIN 1 · ENCRYPTION VS IAM",
+      q: "A colleague argues that because Nebius encrypts disks and Object Storage at rest, you don't need strict IAM policies on those buckets. Why is this wrong?",
+      opts: [
+        "Encryption at rest only protects underlying physical media from unauthorized physical access; anyone with over-permissive IAM access can still read decrypted data through the API.",
+        "Encryption at rest only works on Local NVMe disks.",
+        "IAM automatically disables encryption at rest.",
+        "Encryption at rest slows down SSH login."
+      ],
+      ans: 0,
+      exp: "高頻觀念陷阱：Encryption at rest 保護的是底層實體硬碟被竊取時資料無法被讀取；它與 IAM 是**互補而非替代關係**。若 IAM 權限開太大，任何合法呼叫 API 的人依然會拿到系統自動解密後的資料。"
+    },
+    {
+      id: "q_m3_7",
+      tag: "DOMAIN 1 · BILLING & COST HYGIENE",
+      q: "Your team runs a large 8x GPU development VM used only 9am to 6pm on weekdays, and monthly spend is much higher than budgeted. What is the most immediate, low-disruption cost hygiene action?",
+      opts: [
+        "Delete the entire tenant every evening.",
+        "Review usage in the Manage → Billing section, stop the dev GPU VM outside working hours (starting it when needed), delete orphaned resources, and right-size presets.",
+        "Switch all users from Editor to Viewer role.",
+        "Disable all Observability alerts."
+      ],
+      ans: 1,
+      exp: "日常成本治理迴圈（Cost Hygiene）：在 Console 的 **Manage** 區域檢視 Billing 與 Audit Logs → 下班時 **Stop（停止）** 閒置的開發用 GPU VM（保留環境又省下昂貴的 GPU 算力費）→ 清理孤兒硬碟並 Right-size 機型。"
+    }
+  ],
+
+  m4: [
+    {
+      id: "q_m4_1",
+      tag: "DOMAIN 3 · ORCHESTRATION SELECTION",
+      q: "A research team runs massive multi-node LLM pretraining jobs using traditional HPC batch scripts (sbatch, sinfo, squeue) and wants automatic GPU health checks and auto-healing on top of Kubernetes infrastructure. Which Nebius solution fits best?",
+      opts: [
+        "A single standalone CPU VM",
+        "Managed Service for Soperator (Slurm-on-Kubernetes)",
+        "Object Storage lifecycle policies",
+        "VPC default routing table"
+      ],
+      ans: 1,
+      exp: "**Soperator（Slurm-on-Kubernetes）** 正是 Nebius 專為此設計的招牌服務：底層享受 Kubernetes 的彈性與自動修復，上層讓研究團隊繼續使用標準 Slurm 指令（`sbatch`/`srun`/`sinfo`/`squeue`）提交大規模分散式訓練。"
+    },
+    {
+      id: "q_m4_2",
+      tag: "DOMAIN 3 · ORCHESTRATION SELECTION",
+      q: "You need to deploy a production LLM API endpoint that serves real-time user requests, scales replicas based on incoming traffic, and runs containerized microservices. Which orchestration model is the best fit?",
+      opts: [
+        "Slurm batch queue with manual SSH login",
+        "Managed Service for Kubernetes (or ready-made Serverless Inference Endpoints)",
+        "Local NVMe RAID array without networking",
+        "Terraform state locking"
+      ],
+      ans: 1,
+      exp: "長駐、需要自動水平擴縮（Autoscaling）、健康探針與 HTTP 路由的即時推論服務，適合使用 **Managed Kubernetes**（或 Nebius 現成的 Inference Endpoints）；Slurm 則更適合排隊制（Batch Queue）的大型訓練任務。"
+    },
+    {
+      id: "q_m4_3",
+      tag: "DOMAIN 3 · LIVE SLURM OPERATIONS",
+      q: "In a live Soperator (Slurm) cluster, a researcher reports their multi-node training job has been stuck in 'PD' (Pending) state for 20 minutes. Which commands should you run first on the login node to inspect job reasons and node availability?",
+      opts: [
+        "squeue and sinfo (to inspect pending reason codes and worker node states such as drained/allocated)",
+        "ssh-keygen and terraform init",
+        "rm -rf /jail",
+        "nebius iam group delete"
+      ],
+      ans: 0,
+      exp: "在 Slurm 環境裡排查任務排隊，第一步就是用 `squeue` 看任務卡住的 REASON（例如 Resources、Priority、ReqNodeNotAvail），並用 `sinfo` 看節點是不是處於 `drain`、`down` 或全部 `alloc` 狀態。"
+    },
+    {
+      id: "q_m4_4",
+      tag: "DOMAIN 3 · SOPERATOR AUTO-HEALING",
+      q: "In Nebius Soperator, what happens when a scheduled GPU health check (such as DCGM or NCCL test) detects a critical fault on a worker node while jobs are running?",
+      opts: [
+        "Soperator immediately deletes all checkpoints in Object Storage.",
+        "Soperator drains the node (waiting for active jobs to finish, marked with [node_problem]), quarantines it from new jobs, and isolates/replaces it ([hardware_problem]) if extensive diagnostics still fail.",
+        "Soperator automatically downgrades all users to Viewer.",
+        "Soperator shuts down the entire cluster including healthy nodes."
+      ],
+      ans: 1,
+      exp: "Soperator 的自動健康檢查與自癒機制非常精準：發現問題 → 先標記 `[node_problem]` 優雅 Drain 並隔離進可疑保留區（不讓新任務踩雷）→ 執行深度檢測 → 若確認為硬體故障則標記 `[hardware_problem]` 隔離替換。"
+    },
+    {
+      id: "q_m4_5",
+      tag: "DOMAIN 3 · SHARED ROOTFS (THE JAIL)",
+      q: "In Nebius Soperator, what is the purpose of the shared root filesystem ('the jail') mounted across Slurm worker and login nodes?",
+      opts: [
+        "It blocks all SSH connections to the cluster.",
+        "It provides a consistent, synchronized OS environment, packages, and libraries across all Slurm nodes without manually installing software on each worker.",
+        "It replaces the need for InfiniBand networking.",
+        "It stores billing invoices for the finance team."
+      ],
+      ans: 1,
+      exp: "Soperator 的「Jail（共享根檔案系統）」讓 Login Node 與所有 Worker Node 看到完全一致的系統套件與 Python 環境，大幅降低多節點環境不一致造成的訓練崩潰。"
+    },
+    {
+      id: "q_m4_6",
+      tag: "DOMAIN 3 · WORKLOAD STORAGE CONNECTION",
+      q: "A distributed training job runs on 8 ephemeral GPU worker nodes. Intermediate checkpoints need fast concurrent POSIX access during training, and final trained weights must remain available permanently after the cluster is torn down. What storage pattern should you connect?",
+      opts: [
+        "Local NVMe only for everything",
+        "Shared Filesystem during active training for concurrent checkpoints, then persist final weights to Object Storage",
+        "Boot disk only on Worker 1",
+        "VPC routing table cache"
+      ],
+      ans: 1,
+      exp: "黃金雙層儲存模式：訓練中用 **Shared Filesystem** 讓 8 台節點高速同時讀寫 Checkpoint（可搭配 Local NVMe 當快取）；訓練結束後將最終模型權重寫入 **Object Storage**，確保叢集銷毀後資產永久保留且最省錢。"
+    }
+  ]
+});
+
+/* =========================================================
+   SCENE 2.1: TERRAFORM IaC & NEBIUS CLI
+   ========================================================= */
+function renderM2IaC(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 2 · DOMAIN 4 (~25%) · SCENE 2.1</div>
+      <h2 class="scene-title">基礎設施即程式碼（Terraform IaC）與 Drift 偵測</h2>
+      <p class="scene-subtitle">為什麼企業不用滑鼠在網頁上點 50 台 GPU VM？因為人工點擊一定會出錯且無法複製。試著在下方模擬「有人偷偷在網頁手動亂改」，再點 <code>terraform plan</code> 看 IaC 如何精準抓出漂移（Drift）。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn" id="btnDrift">1. 模擬：同事在 Console 手動亂改</button>
+          <button class="ctrl-btn gold" id="btnPlan">2. 執行 terraform plan (只讀比對)</button>
+          <button class="ctrl-btn primary" id="btnApply">3. 執行 terraform apply (修復一致)</button>
+        </div>
+        <span class="mono-badge" id="iacBadge">狀態：In Sync (完全一致)</span>
+      </div>
+      <canvas class="viz" id="cvIaC"></canvas>
+      <div class="canvas-caption">
+        <span id="iacCap">Desired State (.tf 藍圖) 與 Actual Cloud State (Nebius 實際資源) 完全同步。</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Nebius CLI 核心指令速記</h3>
+        <ul>
+          <li><code>nebius iam service-account create</code>：建立自動化用服務帳號。</li>
+          <li><code>nebius iam group get-by-name</code> / <code>access-permit create</code>：查詢群組並綁定權限。</li>
+          <li><code>nebius maintenance ...</code>：檢視即將到來的維護作業與重新排程。</li>
+          <li><strong>認證原則：</strong>CLI / Terraform 自動化一律使用 <strong>Service Account + Project ID</strong>，絕不共用個人帳號。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>考場三大 Terraform 陷阱</h3>
+        <ul>
+          <li><strong>永遠先 <code>plan</code> 再 <code>apply</code>：</strong><code>plan</code> 只看不改，是排查 Drift 的第一步。</li>
+          <li><strong>絕不亂刪 <code>terraform.tfstate</code>：</strong>State 檔是藍圖與實際雲端資源的對應帳本。</li>
+          <li><strong>模板化部署：</strong>Nebius Solutions Library 提供現成 Terraform 模板（可一鍵啟用 K8s + Shared Filesystem + GPU Operator）。</li>
+        </ul>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvIaC", 330);
+  let state = "sync"; // sync | drifted | planned
+
+  const badge = document.getElementById("iacBadge");
+  const cap = document.getElementById("iacCap");
+
+  document.getElementById("btnDrift").onclick = () => {
+    state = "drifted";
+    badge.textContent = "狀態：DRIFTED (實際環境被手動竄改)";
+    badge.style.color = "#ef6b6b";
+    cap.textContent = "警告：有人在 Console 手動把 GPU 節點從 4 台改成 2 台，但 .tf 程式碼仍寫 4 台，產生 Configuration Drift！";
+  };
+  document.getElementById("btnPlan").onclick = () => {
+    if (state === "drifted") {
+      state = "planned";
+      badge.textContent = "狀態：PLAN DIFF (+2 GPU nodes to restore)";
+      badge.style.color = "#f0c05a";
+      cap.textContent = "terraform plan 完成只讀比對：發現實際少了 2 台節點，預告將補回 2 台（尚未實際修改任何雲端資源）。";
+    } else {
+      badge.textContent = "PLAN: No changes. Infrastructure matches.";
+      badge.style.color = "#73d997";
+      cap.textContent = "terraform plan 顯示 0 to add, 0 to change, 0 to destroy。";
+    }
+  };
+  document.getElementById("btnApply").onclick = () => {
+    state = "sync";
+    badge.textContent = "狀態：APPLIED & IN SYNC";
+    badge.style.color = "#73d997";
+    cap.textContent = "terraform apply 已透過 Nebius API 補齊 2 台節點並更新 tfstate，實際環境恢復與程式碼 100% 一致。";
+  };
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t += 0.04;
+
+    const boxes = [
+      { title: "1. Desired State (.tf)", sub: "gpu_nodes = 4\ninfiniband = true", x: 45, color: "#58c4dd" },
+      { title: "2. State File (.tfstate)", sub: state === "drifted" ? "Recorded: 4 nodes\n(尚未比對實際環境)" : "Synced Snapshot\nNodes: 4", x: 335, color: state === "planned" ? "#f0c05a" : "#b18cff" },
+      { title: "3. Actual Nebius Cloud", sub: (state === "drifted" || state === "planned") ? "Actual: 2 nodes!\n⚠ 手動修改導致漂移" : "Actual: 4 nodes\n✓ 與藍圖完全一致", x: 625, color: (state === "drifted" || state === "planned") ? "#ef6b6b" : "#73d997" }
+    ];
+
+    // Connectors
+    ctx.strokeStyle = state === "planned" ? "#f0c05a" : "rgba(148,179,214,0.35)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(265, 160); ctx.lineTo(335, 160); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(555, 160); ctx.lineTo(625, 160); ctx.stroke();
+
+    // Animated scan pulse during planned
+    if (state === "planned") {
+      const px = 265 + ((t * 140) % 360);
+      ctx.fillStyle = "#f0c05a";
+      ctx.beginPath(); ctx.arc(px, 160, 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    boxes.forEach(b => {
+      ctx.fillStyle = "rgba(19,26,41,0.92)";
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 1.8;
+      roundRect(ctx, b.x, 90, 220, 140, 12);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = b.color;
+      ctx.font = "600 13px Consolas, monospace";
+      ctx.fillText(b.title, b.x + 16, 122);
+
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "12.5px Consolas, monospace";
+      b.sub.split("\n").forEach((ln, i) => ctx.fillText(ln, b.x + 16, 158 + i * 24));
+    });
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 2.2: PLANNED & UNPLANNED MAINTENANCE (CORDON & DRAIN)
+   ========================================================= */
+function renderM2Maintenance(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 2 · DOMAIN 4 (~25%) · SCENE 2.2</div>
+      <h2 class="scene-title">節點維護與優雅排空：Cordon → Drain → Maintain</h2>
+      <p class="scene-subtitle">雲端底層硬體偶爾需要修補或更換。直接拔電源會讓跑了三天的訓練直接報廢。點選下方按鈕，依序執行正確的維護三步驟，看 Pod 如何安全轉移。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn active" id="btnMReset">正常運行</button>
+          <button class="ctrl-btn gold" id="btnMCordon">Step 1: kubectl cordon Node-2</button>
+          <button class="ctrl-btn primary" id="btnMDrain">Step 2: kubectl drain Node-2</button>
+          <button class="ctrl-btn danger" id="btnMCrash">對照組：直接硬斷電</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvMaint"></canvas>
+      <div class="canvas-caption">
+        <span id="maintCap">三台 GPU 節點正常承載訓練與推論 Pods。</span>
+      </div>
+    </div>
+
+    <div class="callout cyan">
+      <strong>區分兩個必考詞彙：</strong><br/>
+      1. <strong>Cordon（拉封鎖線）：</strong>標記節點為 <code>SchedulingDisabled</code>，阻止「新 Pod」進來，但原本正在跑的 Pod 繼續跑。<br/>
+      2. <strong>Drain（優雅排空）：</strong>先自動 Cordon，再通知現有 Pod 優雅結束（保存 Checkpoint）並遷移到其他健康節點，清空後即可安全執行 <code>nebius maintenance</code> 或重啟。
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvMaint", 320);
+  let phase = "normal"; // normal | cordon | drain | crash
+  const cap = document.getElementById("maintCap");
+
+  function setPhase(p, btn, text) {
+    phase = p;
+    ["btnMReset", "btnMCordon", "btnMDrain", "btnMCrash"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active");
+    cap.textContent = text;
+  }
+
+  document.getElementById("btnMReset").onclick = (e) => setPhase("normal", e.target, "三台 GPU 節點正常承載訓練與推論 Pods。");
+  document.getElementById("btnMCordon").onclick = (e) => setPhase("cordon", e.target, "Node-2 已拉上封鎖線 (SchedulingDisabled)：新任務不會再派到 Node-2，舊任務仍安全運行。");
+  document.getElementById("btnMDrain").onclick = (e) => setPhase("drain", e.target, "Node-2 已優雅排空 (Drained)：原本的 Pods 已安全遷移到 Node-1 與 Node-3，現在可安心維護或重啟！");
+  document.getElementById("btnMCrash").onclick = (e) => setPhase("crash", e.target, "災難！未經 Drain 直接硬斷電，Node-2 上正在執行的訓練 Pod 立即中斷，未儲存的進度全部遺失。");
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t += 0.04;
+
+    const nodes = [
+      { name: "GPU Node 1", x: 55, pods: phase === "drain" ? ["Pod A", "Pod B", "Pod C (遷移)"] : ["Pod A", "Pod B"] },
+      { name: "GPU Node 2 (待維護)", x: 335, pods: phase === "drain" ? [] : phase === "crash" ? ["Pod C [LOST!]", "Pod D [LOST!]"] : ["Pod C", "Pod D"] },
+      { name: "GPU Node 3", x: 615, pods: phase === "drain" ? ["Pod E", "Pod F", "Pod D (遷移)"] : ["Pod E", "Pod F"] }
+    ];
+
+    nodes.forEach((n, idx) => {
+      const isTarget = idx === 1;
+      let border = "#58c4dd";
+      let statusTxt = "Ready";
+      if (isTarget && phase === "cordon") { border = "#f0c05a"; statusTxt = "Ready, SchedulingDisabled"; }
+      if (isTarget && phase === "drain") { border = "#73d997"; statusTxt = "Drained (Safe for Maintenance)"; }
+      if (isTarget && phase === "crash") { border = "#ef6b6b"; statusTxt = "NotReady (Hard Crash!)"; }
+
+      ctx.fillStyle = "rgba(19,26,41,0.92)";
+      ctx.strokeStyle = border;
+      ctx.lineWidth = isTarget ? 2.2 : 1.5;
+      roundRect(ctx, n.x, 45, 220, 230, 12);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "600 13.5px Consolas, monospace";
+      ctx.fillText(n.name, n.x + 16, 75);
+      ctx.fillStyle = border;
+      ctx.font = "11px Consolas, monospace";
+      ctx.fillText(statusTxt, n.x + 16, 95);
+
+      n.pods.forEach((p, pi) => {
+        const py = 114 + pi * 46;
+        const isLost = p.includes("LOST");
+        const isMoved = p.includes("遷移");
+        ctx.fillStyle = isLost ? "rgba(239,107,107,0.22)" : isMoved ? "rgba(115,217,151,0.2)" : "rgba(88,196,221,0.16)";
+        ctx.strokeStyle = isLost ? "#ef6b6b" : isMoved ? "#73d997" : "#58c4dd";
+        ctx.lineWidth = 1.2;
+        roundRect(ctx, n.x + 16, py, 188, 36, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isLost ? "#ef6b6b" : isMoved ? "#73d997" : "#e8eef7";
+        ctx.font = "600 12px Consolas, monospace";
+        ctx.fillText(p, n.x + 28, py + 22);
+      });
+    });
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 2.3: GPU & INTERCONNECT HEALTH EVENTS
+   ========================================================= */
+function renderM2Health(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 2 · DOMAIN 4 (~25%) · SCENE 2.3</div>
+      <h2 class="scene-title">硬體健康事件與故障升級邊界（GPU Xid / InfiniBand / DCGM）</h2>
+      <p class="scene-subtitle">當大規模叢集跑起來，硬體一定會壞。CloudOps 考試非常看重你能否分辨「軟體設定錯」與「實體硬體壞」，並做出正確的隔離與升級動作。</p>
+    </div>
+
+    <div class="control-group" style="margin-bottom:14px" id="m2FaultBtns">
+      <button class="ctrl-btn active" data-f="xid">1. NVIDIA Xid / Uncorrectable ECC</button>
+      <button class="ctrl-btn" data-f="ib">2. InfiniBand Link Flap / RDMA 異常</button>
+      <button class="ctrl-btn" data-f="oom">3. CUDA Out of Memory (OOM)</button>
+      <button class="ctrl-btn" data-f="dcgm">4. 主動健康驗證（DCGM / NCCL Test）</button>
+    </div>
+
+    <div class="panel" id="m2FaultPanel"></div>
+    ${navFooterHTML()}
+  `;
+
+  const faults = {
+    xid: {
+      title: "NVIDIA Xid Error / Uncorrectable ECC Memory Error",
+      owner: "硬體層問題（隔離後升級給 Nebius）",
+      log: "[kernel] NVRM: Xid (PCI:0000:08:00): 48, pid=4120, An uncorrectable double bit error (DBE) has been detected on GPU 0.",
+      action: "1. 立刻 Cordon & Drain 該節點，避免其他訓練任務被派上來踩雷。\n2. 收集 dmesg、nvidia-smi 與 DCGM 日誌。\n3. 依 Runbook 重啟或替換節點；若錯誤重現，將 Node ID 與時間戳 Escalate 給 Nebius Support 處理實體 GPU 更換。"
+    },
+    ib: {
+      title: "InfiniBand Link Down / Flap 或 NCCL 逾時",
+      owner: "先查節點驅動，實體交換器層升級給 Nebius",
+      log: "NCCL WARN Call to ibv_modify_qp failed with error Connection timed out\nibstat: Port 1 State: Down / Physical state: Polling",
+      action: "1. 先確認受影響節點的 Network Operator / InfiniBand 驅動是否正常。\n2. 用 ibstat 與 NCCL all_reduce_perf 測試定位是單一節點還是整個機架。\n3. 若多台節點同時出現實體鏈路異常，立即保存日誌並 Escalate 給 Nebius 團隊處理實體光纖/交換器。"
+    },
+    oom: {
+      title: "CUDA Out of Memory (OOM) 或 Pod OOMKilled",
+      owner: "工作負載設定問題（不需升級給 Nebius 硬體團隊）",
+      log: "torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.20 GiB (GPU 0; 80.00 GiB total capacity)",
+      action: "1. 這不是硬體故障！代表模型 Batch Size 太大、梯度累積未開，或同張 GPU 跑了過多進程。\n2. 檢查 Pod Resource Limits、減少 Batch Size，或改用更大 VRAM 的 GPU 機型（如 H200 141GB）。"
+    },
+    dcgm: {
+      title: "預防勝於治療：如何驗證新叢集或修復後節點？",
+      owner: "CloudOps 標準驗收動作",
+      log: "$ dcgmi diag -r 2   # GPU 診斷測試\n$ all_reduce_perf   # NCCL 跨節點 InfiniBand 頻寬基準測試",
+      action: "在把昂貴的多機訓練放上新叢集前，CloudOps 會先執行 nvidia-smi、NVIDIA DCGM 診斷以及 NCCL All-Reduce 測試，確認每張 GPU 算力與 InfiniBand 頻寬皆達標，才放行正式工作負載。"
+    }
+  };
+
+  function showF(k) {
+    const f = faults[k];
+    document.getElementById("m2FaultPanel").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0;font-size:16px">${f.title}</h3>
+        <span class="mono-badge">${f.owner}</span>
+      </div>
+      <div class="terminal" style="margin-top:0;margin-bottom:12px">${f.log}</div>
+      <p style="white-space:pre-line;color:var(--text)">${f.action}</p>
+    `;
+  }
+
+  document.querySelectorAll("#m2FaultBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll("#m2FaultBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      showF(b.dataset.f);
+    };
+  });
+  showF("xid");
+}
+
+/* =========================================================
+   SCENE 2.4: OBSERVABILITY DASHBOARD SIMULATOR
+   ========================================================= */
+function renderM2Obs(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 2 · DOMAIN 4 (~25%) · SCENE 2.4</div>
+      <h2 class="scene-title">Observability 監控儀表板：用四條曲線秒斷瓶頸</h2>
+      <p class="scene-subtitle">Nebius Observability 整合了 <strong>Metrics（指標）、Logs（日誌）與 Alerts（告警）</strong>（相容 Prometheus / Grafana）。切換下方四種真實生產情境，學會一眼從曲線形狀判讀根因。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group" id="obsBtns">
+          <button class="ctrl-btn active" data-o="healthy">健康滿載訓練</button>
+          <button class="ctrl-btn gold" data-o="io">儲存 I/O 瓶頸</button>
+          <button class="ctrl-btn danger" data-o="ib">InfiniBand 退回 TCP</button>
+          <button class="ctrl-btn danger" data-o="crash">Pod OOM 反覆重啟</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvObs"></canvas>
+      <div class="canvas-caption">
+        <span id="obsCap">健康狀態：GPU Utilization 穩定在 92% 以上，InfiniBand 規律脈衝同步，Disk I/O 平順無排隊。</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Observability 三支柱各查什麼？</h3>
+        <ul>
+          <li><strong>Metrics（指標）：</strong>看趨勢與瓶頸（GPU Util、VRAM、Disk Latency、Network RX/TX）。</li>
+          <li><strong>Logs（日誌）：</strong>看精確報錯訊息（Python Traceback、CUDA OOM、NCCL Warning）。</li>
+          <li><strong>Alerts（告警）：</strong>設定閾值主動觸發通知（如節點離線、GPU 溫度過高、ECC 錯誤）。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>考題常見診斷順序</h3>
+        <p>收到告警（Alert）→ 先看儀表板（Metrics）定位是哪個節點、哪個子系統（GPU / Disk / Network）異常 → 再進日誌（Logs）抓具體錯誤碼 → 依 Runbook 處置。</p>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvObs", 330);
+  let mode = "healthy";
+  const caps = {
+    healthy: "健康狀態：GPU Utilization 穩定在 92% 以上，InfiniBand 高頻寬規律同步，Disk Latency 極低。",
+    io: "儲存瓶頸：GPU Utilization 暴跌至 20% 呈現鋸齒狀，同時 Disk I/O Latency（黃線）飆高！解法：換用 Local NVMe 快取或優化 DataLoader。",
+    ib: "網路瓶頸：InfiniBand 頻寬（綠線）歸零，一般 Ethernet TCP 飆高，GPU 都在空等梯度同步！第一步查 Network Operator / ibstat / NCCL 日誌。",
+    crash: "Pod CrashLoop：GPU 與 VRAM 瞬間衝高後歸零，反覆呈現斷崖！第一步查 Centralized Logs（kubectl logs --previous）確認是否 OOMKilled。"
+  };
+
+  document.querySelectorAll("#obsBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      mode = b.dataset.o;
+      document.querySelectorAll("#obsBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.getElementById("obsCap").textContent = caps[mode];
+    };
+  });
+
+  let offset = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    offset += 0.08;
+
+    const padL = 64, padR = 30, topY = 46, chartH = 225, chartW = w - padL - padR;
+
+    // Axes
+    ctx.strokeStyle = "rgba(148,179,214,0.3)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, topY); ctx.lineTo(padL, topY + chartH); ctx.lineTo(padL + chartW, topY + chartH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64758f";
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillText("100%", 20, topY + 8);
+    ctx.fillText("50%", 26, topY + chartH / 2 + 4);
+    ctx.fillText("0%", 32, topY + chartH);
+
+    function drawSeries(color, fn) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = padL + (i / 100) * chartW;
+        const val = Math.max(0.02, Math.min(0.98, fn(i * 0.18 + offset)));
+        const y = topY + chartH - val * chartH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    if (mode === "healthy") {
+      drawSeries("#58c4dd", x => 0.92 + Math.sin(x * 1.5) * 0.03); // GPU Util
+      drawSeries("#73d997", x => 0.78 + Math.sin(x * 3) * 0.08);   // IB BW
+      drawSeries("#f0c05a", x => 0.14 + Math.cos(x) * 0.02);       // Disk Latency
+    } else if (mode === "io") {
+      drawSeries("#58c4dd", x => 0.20 + Math.abs(Math.sin(x * 1.2)) * 0.18);
+      drawSeries("#73d997", x => 0.25 + Math.sin(x) * 0.05);
+      drawSeries("#f0c05a", x => 0.88 + Math.sin(x * 2.5) * 0.07);
+    } else if (mode === "ib") {
+      drawSeries("#58c4dd", x => 0.18 + Math.sin(x) * 0.04);
+      drawSeries("#73d997", x => 0.03);
+      drawSeries("#ef6b6b", x => 0.85 + Math.sin(x * 4) * 0.06); // Ethernet spike
+    } else if (mode === "crash") {
+      drawSeries("#58c4dd", x => ((x % 5) < 2.2) ? (x % 5) * 0.42 : 0.02);
+      drawSeries("#ef6b6b", x => ((x % 5) > 2.1 && (x % 5) < 2.6) ? 0.95 : 0.04);
+    }
+
+    // Legend
+    const legend = [
+      { c: "#58c4dd", t: "GPU Utilization" },
+      { c: "#73d997", t: "InfiniBand RDMA" },
+      { c: "#f0c05a", t: "Disk I/O Latency" },
+      { c: "#ef6b6b", t: mode === "crash" ? "OOM / Restart Spike" : "Ethernet TCP Fallback" }
+    ];
+    legend.forEach((lg, idx) => {
+      const lx = padL + idx * 195;
+      ctx.fillStyle = lg.c;
+      ctx.fillRect(lx, 294, 14, 4);
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "11.5px Consolas, monospace";
+      ctx.fillText(lg.t, lx + 20, 300);
+    });
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 3.1: TENANT / PROJECT / REGION HIERARCHY
+   ========================================================= */
+function renderM3Hierarchy(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 3 · DOMAIN 1 (~20%) · SCENE 3.1</div>
+      <h2 class="scene-title">資源階層鐵律：Tenant → Project → Region</h2>
+      <p class="scene-subtitle">Domain 1 超過一半的考題都藏在這張階層圖裡。點擊下方測試按鈕，親手驗證 Nebius 資源邊界的兩個硬性限制。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn" id="btnTryMoveReg">測試：修改 Project 的 Region</button>
+          <button class="ctrl-btn" id="btnTryDelProj">測試：刪除仍有資源的 Project</button>
+          <button class="ctrl-btn primary" id="btnEmptyDel">測試：清空資源後再刪除</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvHier"></canvas>
+      <div class="canvas-caption">
+        <span id="hierCap">Tenant（公司帳單與組織層）下可建多個 Project（區隔 Dev / Prod），每個 Project 永久鎖定單一 Region。</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>考場高頻陷阱：</strong>
+      1. 找不到某款 GPU 或 Quota 不足 → 多半是選錯 <strong>Project / Region</strong>。<br/>
+      2. 建立錯 Region 的空 Project → 無法原地修改，只能<strong>刪除並重建</strong>。<br/>
+      3. 刪除 Project 失敗 → 裡面還有殘留資源未清空。CLI/API 操作都需要從 Project 選單複製 <strong>Project ID</strong>。
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvHier", 320);
+  let msg = "NORMAL";
+  const cap = document.getElementById("hierCap");
+
+  document.getElementById("btnTryMoveReg").onclick = () => {
+    msg = "LOCKED_REGION";
+    cap.textContent = "被阻擋！Project 的 Region 一旦建立就無法更改。若選錯 Region 且專案仍為空，請直接刪除後重建。";
+  };
+  document.getElementById("btnTryDelProj").onclick = () => {
+    msg = "NON_EMPTY";
+    cap.textContent = "被阻擋！Project 內還有 GPU VM 與 Disk 未刪除。必須清空專案內所有資源，才允許刪除 Project。";
+  };
+  document.getElementById("btnEmptyDel").onclick = () => {
+    msg = "CAN_DELETE";
+    cap.textContent = "成功！所有內部資源皆已移除，空 Project 已可安全刪除。";
+  };
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+
+    // Tenant
+    ctx.fillStyle = "rgba(177,140,255,0.14)";
+    ctx.strokeStyle = "#b18cff";
+    ctx.lineWidth = 1.8;
+    roundRect(ctx, 190, 22, 500, 56, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b18cff";
+    ctx.font = "600 13.5px Consolas, monospace";
+    ctx.fillText("TENANT (Organization · Billing & Audit Logs · IAM Groups)", 215, 55);
+
+    // Lines
+    ctx.strokeStyle = "rgba(148,179,214,0.4)";
+    ctx.beginPath(); ctx.moveTo(320, 78); ctx.lineTo(240, 112); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(560, 78); ctx.lineTo(640, 112); ctx.stroke();
+
+    // Project Dev
+    ctx.fillStyle = "rgba(88,196,221,0.12)";
+    ctx.strokeStyle = msg === "LOCKED_REGION" || msg === "NON_EMPTY" ? "#ef6b6b" : "#58c4dd";
+    roundRect(ctx, 60, 112, 350, 180, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#58c4dd";
+    ctx.font = "600 13px Consolas, monospace";
+    ctx.fillText("Project: dev-ai  [Region: eu-north1 🔒]", 80, 142);
+
+    if (msg !== "CAN_DELETE") {
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      roundRect(ctx, 80, 162, 140, 44, 8); ctx.fill();
+      roundRect(ctx, 235, 162, 150, 44, 8); ctx.fill();
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "12px Consolas, monospace";
+      ctx.fillText("8x GPU VM", 110, 188);
+      ctx.fillText("Network SSD Disk", 252, 188);
+    } else {
+      ctx.fillStyle = "#73d997";
+      ctx.font = "600 13px Consolas, monospace";
+      ctx.fillText("✓ 0 Resources (Empty → 可安全刪除)", 95, 200);
+    }
+
+    if (msg === "LOCKED_REGION") {
+      ctx.fillStyle = "#ef6b6b";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText("✕ ERROR: Region 不可事後修改！", 80, 255);
+    } else if (msg === "NON_EMPTY") {
+      ctx.fillStyle = "#ef6b6b";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText("✕ ERROR: 必須先清空所有資源才能刪除！", 80, 255);
+    }
+
+    // Project Prod
+    ctx.fillStyle = "rgba(115,217,151,0.1)";
+    ctx.strokeStyle = "#73d997";
+    roundRect(ctx, 470, 112, 350, 180, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#73d997";
+    ctx.font = "600 13px Consolas, monospace";
+    ctx.fillText("Project: prod-training [Region: us-central1 🔒]", 488, 142);
+    ctx.fillStyle = "#93a4bd";
+    ctx.font = "12px Consolas, monospace";
+    ctx.fillText("環境完全隔離（Dev 與 Prod 的安全邊界）", 488, 188);
+    ctx.fillText("獨立 Quotas · 獨立 VPC · 獨立 Project ID", 488, 215);
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 3.2: IAM GROUPS, ACCESS PERMITS & ROLES
+   ========================================================= */
+function renderM3Iam(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 3 · DOMAIN 1 (~20%) · SCENE 3.2</div>
+      <h2 class="scene-title">IAM 權限流向：一切透過 Group，絕不直接給個人</h2>
+      <p class="scene-subtitle">切換下方三個內建角色，觀察 <strong>Identity → Group → Access Permit (Role + Resource)</strong> 的權限開放邊界。</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel">
+        <h3>選擇群組獲得的 Role</h3>
+        <div class="control-group" style="margin-bottom:14px" id="roleBtns">
+          <button class="ctrl-btn active" data-r="viewer">Viewer</button>
+          <button class="ctrl-btn" data-r="editor">Editor</button>
+          <button class="ctrl-btn" data-r="owner">Owner</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted)">
+          記住公式：<br/>
+          <code>User / Service Account</code> → 加入 <code>IAM Group</code> → 獲得 <code>Access Permit (Role + Resource)</code>
+        </p>
+        <div class="callout cyan" style="margin-top:12px;margin-bottom:0">
+          <strong>自動化鐵律：</strong> 夜間訓練腳本、Terraform 或 CI/CD 一律使用 <strong>Service Account</strong>（放進最小權限 Group 並透過 Keys 認證），絕不使用個人帳號，也絕不將 Bucket 設為 Public。
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>權限即時測試矩陣</h3>
+        <div class="runbook-steps" id="roleMatrix"></div>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const perms = {
+    viewer: [
+      { ok: true, t: "檢視 VM、Kubernetes 與監控儀表板 (Read-only)" },
+      { ok: false, t: "建立或停止 GPU VM / 掛載儲存 (Blocked)" },
+      { ok: false, t: "新增 IAM Group 或授予他人權限 (Blocked)" }
+    ],
+    editor: [
+      { ok: true, t: "檢視所有專案資源與日誌 (Allowed)" },
+      { ok: true, t: "建立、修改、管理 GPU 叢集與工作負載 (Allowed)" },
+      { ok: false, t: "授予或修改其他使用者的 IAM 權限 (Blocked!)" }
+    ],
+    owner: [
+      { ok: true, t: "檢視所有資源與帳單設定 (Allowed)" },
+      { ok: true, t: "完全控制與刪除資源 (Allowed)" },
+      { ok: true, t: "管理他人 IAM 權限與 Access Permits (Allowed)" }
+    ]
+  };
+
+  function renderRole(r) {
+    document.getElementById("roleMatrix").innerHTML = perms[r].map(p => `
+      <div class="rb-step" style="border-color:${p.ok ? "rgba(115,217,151,0.4)" : "rgba(239,107,107,0.35)"}">
+        <div class="rb-num" style="background:${p.ok ? "var(--green-soft)" : "var(--red-soft)"};color:${p.ok ? "var(--green)" : "var(--red)"}">${p.ok ? "✓" : "✕"}</div>
+        <div>${p.t}</div>
+      </div>
+    `).join("");
+  }
+
+  document.querySelectorAll("#roleBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll("#roleBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      renderRole(b.dataset.r);
+    };
+  });
+  renderRole("viewer");
+}
+
+/* =========================================================
+   SCENE 3.3: SECRETS & SHARED RESPONSIBILITY
+   ========================================================= */
+function renderM3Sec(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 3 · DOMAIN 1 (~20%) · SCENE 3.3</div>
+      <h2 class="scene-title">SecretStash 密鑰管理與 Shared Responsibility 責任邊界</h2>
+      <p class="scene-subtitle">點擊下方每項任務卡片，測驗你能不能 1 秒分辨該歸 <strong>Nebius (Provider)</strong> 還是 <strong>Customer (你)</strong> 負責。</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h3>密鑰安全與靜態加密（Encryption at Rest）</h3>
+      <ul>
+        <li><strong>SecretStash（原名 MysteryBox）：</strong>Nebius 的密鑰管理服務，搭配 Kubernetes <code>External Secrets Operator</code> 在執行期動態注入 Token/密碼。<strong>嚴禁</strong>把密鑰寫進 Container Image、Git 或聊天室。</li>
+        <li><strong>Encryption at Rest：</strong>保護底層實體儲存媒體不被非法物理存取；它是 <strong>IAM 的互補防線，絕不能取代 IAM</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>互動快測：Shared Responsibility Model（點選查看歸屬）</h3>
+      <div class="runbook-steps" id="srList"></div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const items = [
+    { q: "維護實體資料中心電力、冷卻與實體伺服器主機", who: "NEBIUS (Provider)", c: "var(--cyan)" },
+    { q: "更換機房內故障的實體 NVIDIA H200 GPU 硬體", who: "NEBIUS (Provider)", c: "var(--cyan)" },
+    { q: "設定 IAM Groups、Access Permits 與 Service Accounts", who: "CUSTOMER (You)", c: "var(--gold)" },
+    { q: "保護專案內的訓練資料、API Keys 與 SecretStash 密鑰", who: "CUSTOMER (You)", c: "var(--gold)" },
+    { q: "選擇正確的 VM 機型規格、防火牆與網路安全設定", who: "CUSTOMER (You)", c: "var(--gold)" }
+  ];
+
+  const list = document.getElementById("srList");
+  items.forEach((it, idx) => {
+    const row = document.createElement("div");
+    row.className = "rb-step";
+    row.style.cursor = "pointer";
+    row.innerHTML = `<div class="rb-num">${idx + 1}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>${it.q}</span><span class="mono-badge" style="color:var(--text-dim)">點此揭曉</span></div>`;
+    row.onclick = () => {
+      const b = row.querySelector(".mono-badge");
+      b.textContent = it.who;
+      b.style.color = it.c;
+    };
+    list.appendChild(row);
+  });
+}
+
+/* =========================================================
+   SCENE 3.4: BILLING & COST HYGIENE
+   ========================================================= */
+function renderM3Billing(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 3 · DOMAIN 1 (~20%) · SCENE 3.4</div>
+      <h2 class="scene-title">GPU 成本治理（Cloud Spend &amp; Cost Hygiene）</h2>
+      <p class="scene-subtitle">8 張 H200 GPU 開著發呆一晚，燒掉的錢足以買一台筆電。勾選下方三項 Cost Hygiene 動作，看月度支出即時下降。</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel">
+        <h3>日常省錢開關</h3>
+        <div class="toggle-row">
+          <span>1. 下班後 Stop 開發用 GPU VM（省下非工時算力費）</span>
+          <input type="checkbox" id="cStop" />
+        </div>
+        <div class="toggle-row">
+          <span>2. 清理閒置孤兒硬碟與未使用的舊 Snapshot</span>
+          <input type="checkbox" id="cOrphan" />
+        </div>
+        <div class="toggle-row">
+          <span>3. Right-size：開發測試改用較小 GPU Preset</span>
+          <input type="checkbox" id="cRight" />
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono)">ESTIMATED MONTHLY GPU SPEND</div>
+        <div id="costNum" style="font-size:42px;font-weight:700;font-family:var(--font-mono);color:var(--red);margin:6px 0">$18,400 / mo</div>
+        <p id="costNote" style="font-size:13px;color:var(--text-muted)">未優化：8x GPU VM 24/7 全天候運轉且殘留閒置儲存。</p>
+      </div>
+    </div>
+
+    <div class="callout cyan">
+      <strong>考場定位必背：</strong> Billing 與 Audit Logs 位於 Console 的 <strong>Manage</strong> 區塊（屬於 Tenant 層級）。若要匯出 FOCUS 格式帳單至 Object Storage 給外部工具分析，應建立一個僅對該 Bucket 有 <strong>Read-only 權限的 Service Account</strong>。
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const c1 = document.getElementById("cStop");
+  const c2 = document.getElementById("cOrphan");
+  const c3 = document.getElementById("cRight");
+
+  function calc() {
+    let cost = 18400;
+    if (c1.checked) cost -= 11500;
+    if (c2.checked) cost -= 1200;
+    if (c3.checked) cost -= 3200;
+    const el = document.getElementById("costNum");
+    el.textContent = `$${cost.toLocaleString()} / mo`;
+    el.style.color = cost < 6000 ? "var(--green)" : cost < 12000 ? "var(--gold)" : "var(--red)";
+    document.getElementById("costNote").textContent = cost < 6000
+      ? "優秀的 Cost Hygiene！保留了開發環境可用性，同時砍掉超過 80% 浪費。"
+      : "勾選左側開關，實踐 Review → Stop/Delete Idle → Right-size 迴圈。";
+  }
+  c1.onchange = calc; c2.onchange = calc; c3.onchange = calc;
+}
+
+/* =========================================================
+   SCENE 4.1: ORCHESTRATION DECISION MATRIX
+   ========================================================= */
+function renderM4Orch(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 4 · DOMAIN 3 (~20%) · SCENE 4.1</div>
+      <h2 class="scene-title">三大編排模型選擇器：K8s vs Soperator (Slurm) vs Serverless</h2>
+      <p class="scene-subtitle">Domain 3 最愛考「給你一個 AI 任務場景，請問該選哪個 Nebius 服務？」。點選下方四種情境，直接看第一性原理決策結果。</p>
+    </div>
+
+    <div class="control-group" style="margin-bottom:14px" id="orchBtns">
+      <button class="ctrl-btn active" data-w="pretrain">1. 百卡多機 LLM 預訓練 (sbatch)</button>
+      <button class="ctrl-btn" data-w="infer">2. 24/7 即時推論 API (自動擴縮)</button>
+      <button class="ctrl-btn" data-w="batch">3. 一次性批次前處理 / 推論端點</button>
+      <button class="ctrl-btn" data-w="dev">4. 單人快速原型開發與除錯</button>
+    </div>
+
+    <div class="panel" id="orchPanel"></div>
+    ${navFooterHTML()}
+  `;
+
+  const wls = {
+    pretrain: {
+      pick: "Managed Service for Soperator (Slurm-on-Kubernetes)",
+      why: "大規模多機分散式訓練需要嚴格的佇列排程（Gang Scheduling：要嘛同時拿到 16 台機器一起跑，要嘛排隊）、標準 HPC 指令（sbatch/srun/sinfo）以及自動化 GPU 健康檢查與自癒。Soperator 結合了 Slurm 的訓練體驗與 K8s 的雲端彈性。",
+      avoid: "不要用單台 Compute VM（規模不夠），也不必硬寫複雜的 Serverless 腳本。"
+    },
+    infer: {
+      pick: "Managed Service for Kubernetes (搭配 GPU Node Groups)",
+      why: "即時線上推論服務需要 24/7 高可用、HTTP Load Balancing、滾動更新（Rolling Update）與依流量自動水平擴縮容器副本（Pod Autoscaling），這是 Kubernetes 的絕對主場。",
+      avoid: "Slurm 是為批次排隊任務設計的，不適合做即時微服務 API 閘道。"
+    },
+    batch: {
+      pick: "Serverless Jobs / Ready-made Inference Endpoints",
+      why: "若團隊不想自行維護 Kubernetes 叢集或管理底層節點，只需快速執行短期批次任務或部署現成模型端點，Serverless Jobs / Endpoints 能以最低維運負擔完成。",
+      avoid: "不需要為了一個小型現成推論應用去從頭建置整個 Soperator 叢集。"
+    },
+    dev: {
+      pick: "Compute GPU VM（搭配 Stop/Start 省錢）",
+      why: "單人實驗、互動除錯與快速測試時，直接開一台預裝 CUDA/Driver 的 Compute GPU VM 最簡單直接；下班記得 Stop 即可控管成本。",
+      avoid: "初期單卡實驗不需過度設計成複雜的多節點 K8s 叢集。"
+    }
+  };
+
+  function showW(k) {
+    const x = wls[k];
+    document.getElementById("orchPanel").innerHTML = `
+      <div class="brand-tag">BEST FIT SERVICE</div>
+      <h3 style="font-size:18px;color:var(--cyan);margin-bottom:10px">${x.pick}</h3>
+      <p style="margin-bottom:10px;color:var(--text)"><strong>第一性原理原因：</strong> ${x.why}</p>
+      <p style="color:var(--text-muted)"><strong>為什麼不選其他（常見干擾項）：</strong> ${x.avoid}</p>
+    `;
+  }
+  document.querySelectorAll("#orchBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll("#orchBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      showW(b.dataset.w);
+    };
+  });
+  showW("pretrain");
+}
+
+/* =========================================================
+   SCENE 4.2: SOPERATOR (SLURM ON K8S) LIVE AUTO-HEALING
+   ========================================================= */
+function renderM4Soperator(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 4 · DOMAIN 3 (~20%) · SCENE 4.2</div>
+      <h2 class="scene-title">Soperator（Slurm-on-Kubernetes）架構與自癒動畫</h2>
+      <p class="scene-subtitle">點擊「注入 Worker 3 GPU 故障」，親眼看 Soperator 如何在不打斷其他健康節點的情況下，自動 Drain、隔離並替換故障節點。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn active" id="btnSopOk">叢集健康運行</button>
+          <button class="ctrl-btn gold" id="btnSopWarn">Step 1: 注入 Worker 3 故障 ([node_problem])</button>
+          <button class="ctrl-btn danger" id="btnSopReplace">Step 2: 確認硬體壞掉 ([hardware_problem] 替換)</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvSop"></canvas>
+      <div class="canvas-caption">
+        <span id="sopCap">所有節點共用「The Jail（共享根檔案系統）」，研究員透過 Login Node 下達 sbatch / sinfo / squeue。</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Slurm 實戰必考 4 指令</h3>
+      <ul>
+        <li><code>sinfo</code>：查看所有 Worker 節點與分區狀態（<code>idle</code>、<code>alloc</code>、<code>drain</code>、<code>down</code>）。</li>
+        <li><code>squeue</code>：查看排隊中（<code>PD</code>）與執行中（<code>R</code>）的訓練任務及排隊原因。</li>
+        <li><code>sbatch</code> / <code>srun</code>：提交批次訓練腳本或啟動互動式多機任務。</li>
+        <li><code>scontrol</code>：進階檢視或調整節點/任務狀態（排錯必備）。</li>
+      </ul>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvSop", 320);
+  let sopState = "ok"; // ok | warn | replace
+  const cap = document.getElementById("sopCap");
+
+  function setSop(st, btn, text) {
+    sopState = st;
+    ["btnSopOk", "btnSopWarn", "btnSopReplace"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active");
+    cap.textContent = text;
+  }
+  document.getElementById("btnSopOk").onclick = (e) => setSop("ok", e.target, "所有節點共用「The Jail（共享根檔案系統）」，研究員透過 Login Node 下達 sbatch / sinfo / squeue。");
+  document.getElementById("btnSopWarn").onclick = (e) => setSop("warn", e.target, "DCGM/NCCL 健康檢查失敗！Soperator 自動將 Worker 3 標記 [node_problem] 進行 Drain 並隔離進可疑保留區，防止新任務踩雷。");
+  document.getElementById("btnSopReplace").onclick = (e) => setSop("replace", e.target, "深度檢測仍失敗！標記 [hardware_problem]，由底層 Kubernetes 自動淘汰並拉起一台全新健康的 Worker 3 補位。");
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+
+    // Login & Controller
+    ctx.fillStyle = "rgba(88,196,221,0.14)";
+    ctx.strokeStyle = "#58c4dd";
+    ctx.lineWidth = 1.6;
+    roundRect(ctx, 50, 26, 360, 58, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#58c4dd";
+    ctx.font = "600 12.5px Consolas, monospace";
+    ctx.fillText("Login Node (sbatch · sinfo · squeue)", 74, 60);
+
+    ctx.fillStyle = "rgba(177,140,255,0.14)";
+    ctx.strokeStyle = "#b18cff";
+    roundRect(ctx, 470, 26, 360, 58, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b18cff";
+    ctx.fillText("Soperator Controller (DCGM/NCCL Checks)", 494, 60);
+
+    // Workers
+    const workers = [
+      { n: "Worker 1 (8x GPU)", s: "alloc (Running)", c: "#73d997" },
+      { n: "Worker 2 (8x GPU)", s: "alloc (Running)", c: "#73d997" },
+      {
+        n: sopState === "replace" ? "Worker 3 (New Pod)" : "Worker 3 (8x GPU)",
+        s: sopState === "ok" ? "alloc (Running)" : sopState === "warn" ? "drain [node_problem]" : "replaced [hw_problem]",
+        c: sopState === "ok" ? "#73d997" : sopState === "warn" ? "#f0c05a" : "#ef6b6b"
+      }
+    ];
+    workers.forEach((wk, i) => {
+      const wx = 50 + i * 270;
+      ctx.fillStyle = "rgba(19,26,41,0.92)";
+      ctx.strokeStyle = wk.c;
+      roundRect(ctx, wx, 120, 240, 102, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "600 13px Consolas, monospace";
+      ctx.fillText(wk.n, wx + 18, 152);
+      ctx.fillStyle = wk.c;
+      ctx.font = "12px Consolas, monospace";
+      ctx.fillText(wk.s, wx + 18, 184);
+    });
+
+    // Shared Jail at bottom
+    ctx.fillStyle = "rgba(240,192,90,0.12)";
+    ctx.strokeStyle = "#f0c05a";
+    roundRect(ctx, 50, 250, 780, 48, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f0c05a";
+    ctx.font = "600 12.5px Consolas, monospace";
+    ctx.fillText("SHARED ROOT FILESYSTEM ('THE JAIL') : 所有節點同步一致的 OS、Python 與 CUDA 環境", 95, 279);
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 4.3: TRAINING & INFERENCE DATA LIFECYCLE
+   ========================================================= */
+function renderM4Pipeline(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 4 · DOMAIN 3 (~20%) · SCENE 4.3</div>
+      <h2 class="scene-title">端到端 AI 資料管線：從訓練到上線推論</h2>
+      <p class="scene-subtitle">把前面學過的所有 Nebius 服務串成一條完整生命週期，你就能看透整個 NCO-201 考試的全景圖。</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h3>完整 AI 基礎設施生命週期（5 個階段對應 5 種服務）</h3>
+      <div class="runbook-steps">
+        <div class="rb-step"><div class="rb-num">1</div><div><strong>原始資料存放：</strong> 放入 <strong>Object Storage (S3)</strong>，透過 Lifecycle Policy 管理成本，由最小權限 <strong>Service Account</strong> 存取。</div></div>
+        <div class="rb-step"><div class="rb-num">2</div><div><strong>多機分散式訓練：</strong> 在 <strong>InfiniBand GPU Cluster</strong> 上啟動 <strong>Soperator (Slurm)</strong> 或 <strong>Managed K8s</strong>，掛載 <strong>Shared Filesystem</strong> 同步讀寫資料與 Checkpoint（熱快取放 <strong>Local NVMe</strong>）。</div></div>
+        <div class="rb-step"><div class="rb-num">3</div><div><strong>權重持久化：</strong> 訓練完成後將最終模型權重寫回 <strong>Object Storage</strong>，即可安全釋放昂貴的訓練叢集。</div></div>
+        <div class="rb-step"><div class="rb-num">4</div><div><strong>推論服務上線：</strong> 透過 <strong>Managed Kubernetes</strong> 或 <strong>Ready-made Inference Endpoints</strong> 載入模型權重，用 <strong>SecretStash</strong> 動態注入 API 金鑰。</div></div>
+        <div class="rb-step"><div class="rb-num">5</div><div><strong>持續監控與維運：</strong> 用 <strong>Observability（Metrics / Logs / Alerts）</strong> 盯緊延遲與 GPU 健康，用 <strong>Terraform</strong> 與 <strong>Cordon/Drain</strong> 執行零中斷維護。</div></div>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+}
+
+
+/* =========================================================
+   TIMED MOCK EXAM (60 MIN · 25 FRESH NCO-201 SCENARIO QS)
+   Weights: D1=5 (20%), D2=9 (36%), D3=5 (20%), D4=6 (24%)
+   ========================================================= */
+const MOCK_QUESTIONS = [
+  // DOMAIN 1 (5 Questions - 20%)
+  {
+    d: "D1", dName: "Security, Compliance & Billing",
+    q: "A new ML engineer joins your organization and needs read-only access to dashboards and resource lists in the 'prod-ai' project. Following Nebius IAM best practices, what should you do?",
+    opts: [
+      "Assign the Viewer role directly to the engineer's personal email account.",
+      "Add the engineer to an IAM Group that has an Access Permit binding the Viewer role to the 'prod-ai' project.",
+      "Share the tenant Owner's SSO login credentials with the engineer.",
+      "Grant the Editor role at the tenant level so they can see all projects."
+    ],
+    ans: 1,
+    exp: "Nebius IAM 權限必須透過 Group + Access Permit 授予，並遵循最小權限原則（Read-only 對應 Viewer）。"
+  },
+  {
+    d: "D1", dName: "Security, Compliance & Billing",
+    q: "Your CI/CD pipeline runs nightly Terraform deployments against a Nebius project. How should the pipeline authenticate?",
+    opts: [
+      "Using a dedicated Service Account added to an IAM Group with the required role, authenticating via its service account keys.",
+      "Using a developer's personal Google SSO token saved in Git.",
+      "By disabling IAM authentication during nightly maintenance windows.",
+      "By storing the Owner's password inside the container Dockerfile."
+    ],
+    ans: 0,
+    exp: "所有自動化工具（Terraform / CI/CD / 排程任務）皆應使用專屬 Service Account + 最小權限群組，不可用個人 SSO 或將密碼寫入程式碼。"
+  },
+  {
+    d: "D1", dName: "Security, Compliance & Billing",
+    q: "Which of the following tasks falls strictly under Nebius's (the cloud provider's) responsibility in the Shared Responsibility Model?",
+    opts: [
+      "Configuring IAM Access Permits for project groups.",
+      "Rotating API keys stored inside SecretStash.",
+      "Maintaining datacenter physical security and replacing failed physical GPU hardware.",
+      "Right-sizing VM presets to control monthly cloud spend."
+    ],
+    ans: 2,
+    exp: "實體機房安全、基礎設施平台與故障實體硬體更換屬於 Provider（Nebius）責任；IAM、密鑰輪替與成本優化屬於 Customer 責任。"
+  },
+  {
+    d: "D1", dName: "Security, Compliance & Billing",
+    q: "Finance asks you to export daily FOCUS-formatted billing data to an Object Storage bucket for an external cost analytics tool. What is the safest IAM setup for that external tool?",
+    opts: [
+      "Make the billing Object Storage bucket publicly readable.",
+      "Create a restricted read-only Service Account inside a custom IAM Group scoped strictly to that billing bucket.",
+      "Give the external tool the Owner role on the entire Tenant.",
+      "Email CSV files manually from the Owner account every day."
+    ],
+    ans: 1,
+    exp: "帳單匯出最佳實踐：建立受限的 Read-only Service Account，放進只綁定該帳單 Bucket 權限的自訂 Group，避免過度授權或公開 Bucket。"
+  },
+  {
+    d: "D1", dName: "Security, Compliance & Billing",
+    q: "Where in the Nebius Console do you review cloud spending, billing usage, and audit logs?",
+    opts: [
+      "Inside the VPC subnet routing table.",
+      "In the Manage section of the console (Tenant level).",
+      "Inside each GPU VM's /var/log/nvidia directory.",
+      "Inside the Kubernetes CSI Driver configuration."
+    ],
+    ans: 1,
+    exp: "Billing 與 Audit Logs 位於 Console 的 Manage 區塊（Tenant 層級）。"
+  },
+
+  // DOMAIN 2 (9 Questions - 36%)
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "You are provisioning a GPU VM in project 'dev-eu', but the 8x H200 preset is unavailable and the API returns an insufficient quota error. What should you verify first?",
+    opts: [
+      "Whether your local SSH key uses RSA instead of Ed25519.",
+      "Whether you selected the correct Project/Region, and check/request a GPU quota increase for that specific region.",
+      "Whether Object Storage lifecycle policies are enabled.",
+      "Whether 'root' is set as the cloud-init username."
+    ],
+    ans: 1,
+    exp: "GPU 機型可用性與配額皆按 Region（即 Project 綁定的 Region）劃分，第一步永遠確認 Project/Region 與該區配額。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "A colleague launches a GPU VM and sets 'admin' as the SSH username in cloud-init. Why does provisioning fail?",
+    opts: [
+      "cloud-init does not support SSH keys on GPU VMs.",
+      "'root' and 'admin' are reserved usernames and cannot be used in cloud-init; a regular username must be chosen.",
+      "SSH requires InfiniBand to be enabled first.",
+      "The VM has no Object Storage bucket attached."
+    ],
+    ans: 1,
+    exp: "`root` 與 `admin` 皆為保留帳號，cloud-init 禁止使用。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "You want to store ephemeral preprocessing caches during a single-node training run where maximum read/write IOPS matters most, and data loss after VM termination is acceptable. Which storage should you use?",
+    opts: [
+      "Object Storage",
+      "Network SSD boot disk",
+      "Local NVMe disk",
+      "Shared Filesystem"
+    ],
+    ans: 2,
+    exp: "單機極速、可接受隨 VM 銷毀而遺失的暫存/快取資料，唯一最佳解是 Local NVMe。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "A checkpoint written to a data volume on VM-1 needs to be detached and attached to VM-2 for offline evaluation without copying over the internet. Which Nebius storage type supports this?",
+    opts: [
+      "Local NVMe",
+      "Network SSD disk (block storage)",
+      "Container ephemeral layer",
+      "InfiniBand fabric"
+    ],
+    ans: 1,
+    exp: "Network SSD Disk 是獨立於實體主機的網路區塊儲存，支援從 VM-1 卸載並掛載至 VM-2。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "Six GPU VMs in a distributed training job must mount and concurrently write to the same POSIX directory. Which storage option is required?",
+    opts: [
+      "Shared Filesystem",
+      "Six separate Local NVMe disks",
+      "Attaching one Network SSD disk simultaneously to all six VMs",
+      "VPC public IP pool"
+    ],
+    ans: 0,
+    exp: "多台 VM 同時（Concurrent）讀寫同一份 POSIX 檔案系統，必須使用 Shared Filesystem。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "Your team wants to connect four existing standalone 8-GPU VMs into an InfiniBand GPU cluster to accelerate All-Reduce communication. What must they do?",
+    opts: [
+      "Attach the four running VMs to a newly created GPU cluster from the VM edit page.",
+      "Create the GPU cluster with an InfiniBand fabric first, then provision new 8-GPU VMs/node groups inside that cluster at creation time.",
+      "Assign static public IPv4 addresses to all four VMs.",
+      "Mount an Object Storage bucket over HTTP."
+    ],
+    ans: 1,
+    exp: "VM 與 Node Group 只能在「建立當下」加入 InfiniBand GPU Cluster，無法事後將既有獨立 VM 加入。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "In Nebius Managed Service for Kubernetes, how do Pods running on different GPU nodes mount a Nebius Shared Filesystem as a PersistentVolumeClaim (PVC)?",
+    opts: [
+      "Via the Nebius AI Cloud CSI (Container Storage Interface) driver.",
+      "By manually running ssh-keygen inside every Pod.",
+      "Through the VPC public address pool.",
+      "By disabling the NVIDIA GPU Operator."
+    ],
+    ans: 0,
+    exp: "Kubernetes 透過 Nebius CSI Driver 將 Shared Filesystem 掛載為跨節點共享的 PVC。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "You deployed a GPU node group in Managed Kubernetes with InfiniBand enabled, using custom node images instead of default pre-installed images. Training runs slowly over TCP. Which Kubernetes operator is most likely missing or unhealthy?",
+    opts: [
+      "External Secrets Operator",
+      "NVIDIA Network Operator (which manages RDMA/MLNX_OFED InfiniBand components in Kubernetes)",
+      "Billing Export Operator",
+      "CoreDNS"
+    ],
+    ans: 1,
+    exp: "在自訂映像或進階設定中，NVIDIA Network Operator 負責管理 Kubernetes 內的 InfiniBand / RDMA 驅動；缺少它會導致 NCCL 退回慢速 TCP。"
+  },
+  {
+    d: "D2", dName: "Setting up & Operating GPU Clusters",
+    q: "After SSHing into a newly created GPU VM, which single command immediately confirms that the OS detects the GPUs and the NVIDIA driver is loaded?",
+    opts: [
+      "nvidia-smi",
+      "squeue",
+      "terraform plan",
+      "kubectl drain"
+    ],
+    ans: 0,
+    exp: "`nvidia-smi` 是登入新 GPU VM 後驗證 GPU 可見性與驅動狀態的第一個標準指令。"
+  },
+
+  // DOMAIN 3 (5 Questions - 20%)
+  {
+    d: "D3", dName: "Running Training & Inference Workloads",
+    q: "An AI research team wants to submit 32-node distributed pretraining jobs using standard Slurm workflows (sbatch/srun) while benefiting from automated GPU health checks and Kubernetes-backed self-healing. Which Nebius offering should you deploy?",
+    opts: [
+      "Managed Service for Soperator (Slurm-on-Kubernetes)",
+      "A single CPU VM with Local NVMe",
+      "Static Object Storage website hosting",
+      "VPC routing table"
+    ],
+    ans: 0,
+    exp: "Soperator 是 Nebius 專為 Slurm-on-Kubernetes 打造的大規模訓練平台，原生整合自動 GPU 健康檢查與自癒。"
+  },
+  {
+    d: "D3", dName: "Running Training & Inference Workloads",
+    q: "A user's Slurm training job on Soperator has been waiting in Pending (PD) state. Which command shows the job's pending reason, and which shows whether worker nodes are down or drained?",
+    opts: [
+      "squeue (job status & reason) and sinfo (node/partition states)",
+      "nvidia-smi and ssh-keygen",
+      "nebius iam access-permit list and terraform destroy",
+      "kubectl cordon and ibstat"
+    ],
+    ans: 0,
+    exp: "Slurm 雙劍客：`squeue` 查任務狀態與排隊原因，`sinfo` 查節點是否處於 `drain`/`down`/`alloc`。"
+  },
+  {
+    d: "D3", dName: "Running Training & Inference Workloads",
+    q: "In Nebius Soperator, why do all Slurm worker nodes and login nodes share 'the jail' (shared root filesystem)?",
+    opts: [
+      "To restrict users to Viewer-only IAM permissions.",
+      "To keep OS packages, Python environments, and libraries synchronized across all nodes seamlessly.",
+      "To encrypt billing reports at rest.",
+      "To replace InfiniBand switches."
+    ],
+    ans: 1,
+    exp: "The Jail 是跨節點共享根檔案系統，確保所有 Slurm 節點的軟體與環境完全一致。"
+  },
+  {
+    d: "D3", dName: "Running Training & Inference Workloads",
+    q: "You need to serve a ready-made open-weights LLM as a low-latency HTTPS inference endpoint that scales automatically with user traffic, with minimal cluster management. Which approach fits best?",
+    opts: [
+      "Submit an sbatch script on a Slurm login node.",
+      "Deploy a ready-made Inference Endpoint / containerized serving workload on Managed Kubernetes.",
+      "Copy weights onto a Local NVMe disk on a stopped VM.",
+      "Run terraform destroy after each user request."
+    ],
+    ans: 1,
+    exp: "即時推論服務適合用現成 Inference Endpoints 或 Managed Kubernetes 容器化部署並搭配自動擴縮。"
+  },
+  {
+    d: "D3", dName: "Running Training & Inference Workloads",
+    q: "During a live Soperator training run, an automated DCGM health check fails on Worker 5. How does Soperator protect the cluster without killing jobs mid-step on other nodes?",
+    opts: [
+      "It shuts down all worker nodes in the cluster immediately.",
+      "It drains Worker 5 (waiting for active jobs to finish, tagged [node_problem]), quarantines it from new jobs, and replaces it ([hardware_problem]) if extensive diagnostics still fail.",
+      "It deletes the Shared Filesystem.",
+      "It disables all InfiniBand links."
+    ],
+    ans: 1,
+    exp: "Soperator 的自癒流程會先優雅排空並隔離問題節點（`[node_problem]`），確認為硬體異常後再標記 `[hardware_problem]` 隔離替換，不波及健康節點。"
+  },
+
+  // DOMAIN 4 (6 Questions - 24%)
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "Which Nebius CLI command group lets you view upcoming maintenance events, inspect affected VMs/resources, and reschedule planned maintenance windows?",
+    opts: [
+      "nebius maintenance (and compute maintenance)",
+      "nebius iam group delete",
+      "nebius object-storage lifecycle",
+      "nebius ssh-keygen"
+    ],
+    ans: 0,
+    exp: "`nebius maintenance`（及針對 VM 的 `compute maintenance`）用於查詢、追蹤與重新排程維護作業。"
+  },
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "Before taking a Managed Kubernetes GPU worker node offline for planned OS/driver maintenance, what is the correct Kubernetes sequence?",
+    opts: [
+      "Delete the node directly in the cloud console while pods are running.",
+      "Cordon the node (prevent new pods) and Drain the node (gracefully evict existing pods to healthy nodes).",
+      "Disable the NVIDIA GPU Operator across the entire cluster.",
+      "Format the boot disk."
+    ],
+    ans: 1,
+    exp: "標準無痛維護流程：`kubectl cordon`（禁止新排程）→ `kubectl drain`（優雅遷移現有 Pod）→ 維護或重啟。"
+  },
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "Your team suspects manual changes were made in the console to a Terraform-managed GPU cluster. What should you run first to see what changed without altering live infrastructure?",
+    opts: [
+      "terraform plan",
+      "terraform destroy",
+      "rm terraform.tfstate",
+      "kubectl delete all --all"
+    ],
+    ans: 0,
+    exp: "`terraform plan` 會安全比對實際狀態與程式碼差異（Drift）而不做任何破壞性變更。"
+  },
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "A single-node training job shows 15% GPU utilization, high CPU iowait, and spiking Disk Read Latency while network traffic is near zero. What is the root cause?",
+    opts: [
+      "InfiniBand fabric link flap.",
+      "Storage I/O bottleneck causing GPU data starvation.",
+      "IAM Access Permit misconfiguration.",
+      "NVIDIA Xid double-bit ECC hardware failure."
+    ],
+    ans: 1,
+    exp: "高 CPU iowait + 高 Disk Read Latency + 低 GPU 利用率 = 典型的儲存讀取瓶頸（GPU 飢餓）。"
+  },
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "A training Pod repeatedly enters CrashLoopBackOff. Metrics show memory climbing steeply before each restart. Where should you look next to confirm the exact error?",
+    opts: [
+      "Centralized Logs (Observability Logging / previous pod logs) to inspect OOMKilled or CUDA OOM stack traces.",
+      "The Tenant billing invoice.",
+      "VPC public IP allocation table.",
+      "IAM group membership."
+    ],
+    ans: 0,
+    exp: "Metrics 顯示記憶體飆升與重啟模式後，下一步一定要看 Logs（日誌）確認精確的 OOM 或程式錯誤堆疊。"
+  },
+  {
+    d: "D4", dName: "Platform Automation & Maintenance",
+    q: "Multiple GPU nodes in a cluster simultaneously report physical InfiniBand port down errors that persist after following your standard node-level runbook. What should you do next?",
+    opts: [
+      "Escalate the issue to Nebius Support with affected node IDs, cluster ID, timestamps, and diagnostic outputs.",
+      "Keep rebooting the same nodes every 5 minutes indefinitely.",
+      "Delete the project and recreate all resources in another region without investigating.",
+      "Ignore the errors because Ethernet is still up."
+    ],
+    ans: 0,
+    exp: "超出節點層 Runbook 範圍的底層實體光纖/交換器異常，應收集完整診斷資訊（ID、時間戳、日誌）並立即 Escalate 給 Nebius Support。"
+  }
+];
+
+let mockState = {
+  started: false,
+  submitted: false,
+  currentIdx: 0,
+  answers: {},
+  flagged: {},
+  secondsLeft: 3600,
+  timerId: null
+};
+
+function stopMockTimer() {
+  if (mockState.timerId) {
+    clearInterval(mockState.timerId);
+    mockState.timerId = null;
+  }
+}
+
+function renderMockExam(stage) {
+  stopAnimation();
+  if (!mockState.started) {
+    stopMockTimer();
+    stage.innerHTML = `
+      <div class="scene-header">
+        <div class="scene-kicker">TIMED MOCK EXAM · NCO-201 SIMULATION</div>
+        <h2 class="scene-title">限時 60 分鐘全真模擬考（25 題全英文情境題）</h2>
+        <p class="scene-subtitle">完全比照官方 Certiverse 考試格式與四大權重（D1 20% · D2 36% · D3 20% · D4 24%）。全部 25 題皆為獨立情境題，不與章節練習重複。</p>
+      </div>
+      <div class="panel" style="margin-bottom:18px">
+        <h3>考前提醒</h3>
+        <ul>
+          <li><strong>時間限制：</strong>60 分鐘（平均每題 2.4 分鐘）。</li>
+          <li><strong>及格建議門檻：</strong>目標達到 <strong>80%（20/25 題以上）</strong> 再上考場，確保 1-take pass 容錯空間。</li>
+          <li><strong>交卷報告：</strong>系統會自動拆解四大 Domain 得分率，直接告訴你考前最後該補強哪個章節。</li>
+        </ul>
+        <button class="ctrl-btn primary" style="margin-top:16px;padding:10px 20px;font-size:14px" onclick="startMockExam()">開始 60 分鐘計時測驗 →</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (mockState.submitted) {
+    stopMockTimer();
+    const domainStats = { D1: { ok: 0, tot: 0, name: "Domain 1: Security & Billing" }, D2: { ok: 0, tot: 0, name: "Domain 2: GPU Clusters" }, D3: { ok: 0, tot: 0, name: "Domain 3: Training & Inference" }, D4: { ok: 0, tot: 0, name: "Domain 4: Automation & Maint" } };
+    let totalOk = 0;
+    MOCK_QUESTIONS.forEach((q, idx) => {
+      domainStats[q.d].tot++;
+      if (mockState.answers[idx] === q.ans) {
+        totalOk++;
+        domainStats[q.d].ok++;
+      }
+    });
+    const pct = Math.round((totalOk / MOCK_QUESTIONS.length) * 100);
+    const letters = ["A", "B", "C", "D"];
+
+    stage.innerHTML = `
+      <div class="scene-header">
+        <div class="scene-kicker">MOCK EXAM REPORT</div>
+        <h2 class="scene-title">總分：${totalOk} / ${MOCK_QUESTIONS.length}（${pct}%）${pct >= 80 ? " · 達標！" : " · 仍需補強弱項"}</h2>
+        <p class="scene-subtitle">${pct >= 80 ? "你已具備 1-take pass 的實戰水準，請仔細檢討下方錯題即可。" : "建議優先回到得分率最低的 Domain 視覺化單元重練，再重考一次。"}</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        ${Object.values(domainStats).map(ds => {
+          const dp = Math.round((ds.ok / ds.tot) * 100);
+          return `<div class="panel"><h3>${ds.name}</h3><div style="font-size:24px;font-family:var(--font-mono);color:${dp >= 80 ? "var(--green)" : dp >= 60 ? "var(--gold)" : "var(--red)"}">${ds.ok} / ${ds.tot} (${dp}%)</div></div>`;
+        }).join("")}
+      </div>
+
+      <div style="margin-bottom:18px">
+        <button class="ctrl-btn primary" onclick="resetMockExam()">重新測驗一次</button>
+      </div>
+
+      <div class="quiz-wrap">
+        ${MOCK_QUESTIONS.map((q, idx) => {
+          const u = mockState.answers[idx];
+          const isOk = u === q.ans;
+          return `
+            <div class="quiz-card" style="border-color:${isOk ? "rgba(115,217,151,0.35)" : "rgba(239,107,107,0.45)"}">
+              <div class="quiz-head">
+                <span class="quiz-tag">${q.d} · ${q.dName}</span>
+                <span style="font-family:var(--font-mono);font-size:12px;color:${isOk ? "var(--green)" : "var(--red)"}">${isOk ? "✓ 正確" : "✕ 錯誤"} (Q${idx + 1})</span>
+              </div>
+              <div class="quiz-q">${q.q}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">
+                你的選擇：<strong>${u !== undefined ? letters[u] + ". " + q.opts[u] : "未作答"}</strong><br/>
+                正確答案：<strong style="color:var(--green)">${letters[q.ans]}. ${q.opts[q.ans]}</strong>
+              </div>
+              <div class="quiz-exp show"><strong>解析：</strong> ${q.exp}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    return;
+  }
+
+  // Active exam view
+  const q = MOCK_QUESTIONS[mockState.currentIdx];
+  const letters = ["A", "B", "C", "D"];
+  const answeredCount = Object.keys(mockState.answers).length;
+  const mins = String(Math.floor(mockState.secondsLeft / 60)).padStart(2, "0");
+  const secs = String(mockState.secondsLeft % 60).padStart(2, "0");
+
+  stage.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+      <div class="mono-badge" id="mockTimer" style="font-size:15px;color:${mockState.secondsLeft < 300 ? "var(--red)" : "var(--cyan)"}">⏱ ${mins}:${secs}</div>
+      <div style="font-size:13px;color:var(--text-muted)">已作答：${answeredCount} / ${MOCK_QUESTIONS.length}</div>
+      <button class="ctrl-btn danger" onclick="submitMockExam()">提前交卷計分</button>
+    </div>
+
+    <div class="quiz-card" style="margin-bottom:16px">
+      <div class="quiz-head">
+        <span class="quiz-tag">${q.d} · ${q.dName}</span>
+        <button class="ctrl-btn ${mockState.flagged[mockState.currentIdx] ? "gold active" : ""}" onclick="toggleMockFlag()">${mockState.flagged[mockState.currentIdx] ? "★ 已標記" : "☆ 標記稍後檢查"}</button>
+      </div>
+      <div class="quiz-q">Q${mockState.currentIdx + 1}. ${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((opt, oi) => {
+          const sel = mockState.answers[mockState.currentIdx] === oi;
+          return `<button class="opt-btn ${sel ? "active" : ""}" style="${sel ? "border-color:var(--cyan);background:var(--cyan-soft)" : ""}" onclick="pickMockAns(${oi})"><span class="opt-key">${letters[oi]}.</span><span>${opt}</span></button>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-bottom:18px">
+      <button class="ctrl-btn" ${mockState.currentIdx === 0 ? "disabled style='opacity:.4'" : ""} onclick="jumpMock(${mockState.currentIdx - 1})">← 上一題</button>
+      ${mockState.currentIdx < MOCK_QUESTIONS.length - 1
+        ? `<button class="ctrl-btn primary" onclick="jumpMock(${mockState.currentIdx + 1})">下一題 →</button>`
+        : `<button class="ctrl-btn primary" onclick="submitMockExam()">完成並交卷計分</button>`
+      }
+    </div>
+
+    <div class="panel">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">題號導覽（藍框＝目前題目，綠底＝已作答，黃邊＝已標記）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${MOCK_QUESTIONS.map((_, i) => {
+          const isCur = i === mockState.currentIdx;
+          const isAns = mockState.answers[i] !== undefined;
+          const isFlg = mockState.flagged[i];
+          return `<button class="ctrl-btn" style="min-width:38px;padding:5px 0;text-align:center;${isAns ? "background:var(--green-soft);color:var(--green);" : ""}${isFlg ? "border-color:var(--gold);" : ""}${isCur ? "border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);" : ""}" onclick="jumpMock(${i})">${i + 1}</button>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+window.startMockExam = function() {
+  mockState = { started: true, submitted: false, currentIdx: 0, answers: {}, flagged: {}, secondsLeft: 3600, timerId: null };
+  mockState.timerId = setInterval(() => {
+    mockState.secondsLeft--;
+    const tEl = document.getElementById("mockTimer");
+    if (tEl) {
+      const m = String(Math.floor(mockState.secondsLeft / 60)).padStart(2, "0");
+      const s = String(mockState.secondsLeft % 60).padStart(2, "0");
+      tEl.textContent = `⏱ ${m}:${s}`;
+    }
+    if (mockState.secondsLeft <= 0) {
+      submitMockExam();
+    }
+  }, 1000);
+  renderMockExam(document.getElementById("stage"));
+};
+
+window.resetMockExam = function() {
+  stopMockTimer();
+  mockState.started = false;
+  mockState.submitted = false;
+  renderMockExam(document.getElementById("stage"));
+};
+
+window.pickMockAns = function(oi) {
+  mockState.answers[mockState.currentIdx] = oi;
+  renderMockExam(document.getElementById("stage"));
+};
+
+window.toggleMockFlag = function() {
+  mockState.flagged[mockState.currentIdx] = !mockState.flagged[mockState.currentIdx];
+  renderMockExam(document.getElementById("stage"));
+};
+
+window.jumpMock = function(idx) {
+  if (idx >= 0 && idx < MOCK_QUESTIONS.length) {
+    mockState.currentIdx = idx;
+    renderMockExam(document.getElementById("stage"));
+  }
+};
+
+window.submitMockExam = function() {
+  mockState.submitted = true;
+  stopMockTimer();
+  renderMockExam(document.getElementById("stage"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+
+/* =========================================================
    INIT
    ========================================================= */
 document.querySelectorAll(".nav-item").forEach(btn => {
@@ -2380,3 +4152,4 @@ renderScene();
 </script>
 </body>
 </html>
+
