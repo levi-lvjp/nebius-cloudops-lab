@@ -175,7 +175,7 @@ window.COURSE_MODULES.m4 = {
         {
           heading: "5. Checkpointing 工程與多日訓練的容錯生命線",
           bodyHtml: `
-            <p>假設你正在 256 張 H200 GPU（32 台節點）上進行為期 14 天的預訓練。在如此龐大的硬體規模下，硬體故障不是「會不會發生」，而是「何時發生」：只要其中一張 GPU 出現不可修復的 ECC 記憶體錯誤（Xid 48 / 63 / 94）或某條光纖收發器斷線，整個同步式 Gang Job 就會在幾秒內中止。</p>
+            <p>假設你正在 256 張 H200 GPU（32 台節點）上進行為期 14 天的預訓練。在如此龐大的硬體規模下，硬體故障在千卡規模下硬體故障必然發生，重點在於「何時發生」：只要其中一張 GPU 出現不可修復的 ECC 記憶體錯誤（Xid 48 / 63 / 94）或某條光纖收發器斷線，整個同步式 Gang Job 就會在幾秒內中止。</p>
             <p><strong>Checkpointing（檢查點存檔）</strong>是保護昂貴算力投資的唯一保險，但實作不當反而會成為效能黑洞：</p>
             <ul>
               <li><strong>寫入內容龐大：</strong>一個完整的訓練 Checkpoint 不只包含權重，還必須包含 FP32 Master Weights、AdamW Optimizer States、LR Scheduler 狀態與 DataLoader 讀取進度，70B 模型的單次完整 Checkpoint 可達 <strong>800 GB 至 1 TB</strong>。</li>
@@ -362,7 +362,7 @@ window.COURSE_MODULES.m4 = {
                     <td>開源主流模型無須自建 GPU 叢集維護，直接消耗託管端點最具成本與時間效益</td>
                   </tr>
                   <tr>
-                    <td>9. 需要將現有本地端（On-Premises）大學或企業 HPC 中心的工作流程無縫搬遷上雲</td>
+                    <td>9. 需要將現有本地端（On-Premises）大學或企業 HPC 中心的工作流程平滑搬遷上雲</td>
                     <td><strong>Soperator (Slurm)</strong></td>
                     <td>現有 <code>#SBATCH</code> 腳本與研究員操作習慣幾乎零改動即可直接遷移</td>
                   </tr>
@@ -411,7 +411,7 @@ window.COURSE_MODULES.m4 = {
           heading: "1. 為何是 Slurm-on-Kubernetes？Soperator 的核心設計哲學",
           bodyHtml: `
             <p>傳統裸機 Slurm 叢集面臨兩大維運痛點：第一，節點生命週期管理極度脆弱（升級作業系統、擴增或替換故障節點需要大量手動介入）；第二，缺乏現代雲原生的聲明式基礎設施與可觀測性整合。相反地，原生 Kubernetes 擅長管理節點池、網路、儲存卷與 Prometheus 監控，但排程模型卻不符合 AI 研究員習慣的 Slurm 批次工作流。</p>
-            <p><strong>Nebius Soperator</strong> 透過在 Managed Kubernetes 之上運行一個專屬的 <strong>Kubernetes Operator</strong>，將兩者的優勢無縫結合：</p>
+            <p><strong>Nebius Soperator</strong> 透過在 Managed Kubernetes 之上運行一個專屬的 <strong>Kubernetes Operator</strong>，將兩者的優勢平滑結合：</p>
             <ul>
               <li><strong>對基礎設施維運團隊（CloudOps）：</strong>整個 Slurm 叢集就是一個宣告式的 <code>SlurmCluster</code> Custom Resource（CR）。擴容 Worker 節點、調整控制器規格、升級 Slurm 版本、收集 DCGM 與 Slurm 指標到 Grafana，全都在標準 Kubernetes 與 Terraform 工作流中完成。</li>
               <li><strong>對 AI 研究與訓練團隊（ML Engineers）：</strong>他們完全不需要學習 <code>kubectl</code> 或撰寫 YAML。只要透過標準 SSH 連上 <strong>Login Node</strong>，就能像操作傳統超級電腦一樣使用 <code>sbatch</code>、<code>srun</code>、<code>squeue</code> 與共享檔案系統。</li>
@@ -506,7 +506,7 @@ window.COURSE_MODULES.m4 = {
               <li><strong>單一共享根檔案系統：</strong>在叢集初始化時，<code>populateJail</code> Job 會將一個完整的 Linux 根檔案系統（含 CUDA 工具鏈、Slurm 客戶端、MPI、Python 基礎環境）解壓縮至一個高吞吐量的 <strong>Nebius Shared Filesystem</strong>（透過 CSI PVC 掛載）。</li>
               <li><strong>全節點 <code>chroot</code> 進入同一個世界：</strong>無論是 <strong>Login Node</strong> 還是所有 <strong>Ephemeral Worker Nodes</strong>，在啟動後都會將這個 Shared Filesystem 掛載並 <code>chroot</code> 進去作為使用者的執行環境根目錄。</li>
               <li><strong>零漂移與瞬時一致性：</strong>當研究員在 Login Node 上執行 <code>pip install</code>、修改 <code>/etc</code> 設定、編譯自訂 C++/CUDA 擴充套件或放入訓練程式碼時，所有 16 台 Worker 節點在毫秒內看到的都是<strong>完全一模一樣的檔案系統</strong>，無須透過 <code>rsync</code> 或手動重建映像檔。</li>
-              <li><strong>為何 Worker 節點可以是 Ephemeral（可拋棄的）：</strong>因為使用者家目錄、程式碼與環境全部持久化在 The Jail（Shared Filesystem）與獨立資料卷中，底層的 Worker GPU 節點本身完全無狀態。一旦某台實體伺服器故障，Soperator 可以毫不猶豫地直接銷毀並換上新節點，新節點掛上 The Jail 後幾分鐘內就能無縫接手訓練。</li>
+              <li><strong>為何 Worker 節點可以是 Ephemeral（可拋棄的）：</strong>因為使用者家目錄、程式碼與環境全部持久化在 The Jail（Shared Filesystem）與獨立資料卷中，底層的 Worker GPU 節點本身完全無狀態。一旦某台實體伺服器故障，Soperator 可以毫不猶豫地直接銷毀並換上新節點，新節點掛上 The Jail 後幾分鐘內就能平滑接手訓練。</li>
               <li><strong>搭配 Pyxis / Enroot 容器執行：</strong>若不同團隊需要彼此隔離的特定框架版本，Soperator 也原生內建 <strong>Pyxis + Enroot</strong>，讓使用者直接在 <code>srun --container-image=...</code> 中以非特權模式執行 OCI/Docker 容器映像，兼顧共享便利性與容器隔離性。</li>
             </ul>
           `

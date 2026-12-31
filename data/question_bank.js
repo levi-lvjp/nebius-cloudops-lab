@@ -560,7 +560,7 @@ window.QUESTION_BANK = [
       "NVIDIA DCGM reports GPU temperature above 70 degrees Celsius"
     ],
     "ans": 2,
-    "exp": "正確答案是 C。Kubernetes Cluster Autoscaler 並非依據 CPU/GPU 使用率百分比來擴容，而是監控處於 Pending（Unschedulable）狀態的 Pod；當發現某個 Node Group 的範本規格與 Taint/Label 條件能滿足該 Pod 的資源請求時，才會向 Nebius API 請求新增節點（支援從 0 擴容）。B 是 HPA 的觸發邏輯；A 與 D 皆非 Cluster Autoscaler 機制。"
+    "exp": "正確答案是 C。Kubernetes Cluster Autoscaler 擴容觸發條件不看 CPU/GPU 使用率百分比，實際依據是監控處於 Pending（Unschedulable）狀態的 Pod；當發現某個 Node Group 的範本規格與 Taint/Label 條件能滿足該 Pod 的資源請求時，才會向 Nebius API 請求新增節點（支援從 0 擴容）。B 是 HPA 的觸發邏輯；A 與 D 皆非 Cluster Autoscaler 機制。"
   },
   {
     "id": "qb_036",
@@ -800,7 +800,7 @@ window.QUESTION_BANK = [
       "ping -c 4 127.0.0.1"
     ],
     "ans": 1,
-    "exp": "正確答案是 B。nvidia-smi topo -m 會輸出節點內所有 GPU 與 NIC/InfiniBand HCA 之間的拓撲親和性矩陣，清楚標示 GPU 間是否為 NV18（NVLink/NVSwitch）以及每張 GPU 對應最接近（PIX / PXB）的 NIC 與 CPU NUMA 節點，對效能調優至關重要。A、C、D 皆無法顯示硬體拓撲。"
+    "exp": "正確答案是 B。nvidia-smi topo -m 會輸出節點內所有 GPU 與 NIC/InfiniBand HCA 之間的拓撲親和性矩陣，清楚標示 GPU 間是否為 NV18（NVLink/NVSwitch）以及每張 GPU 對應最接近（PIX / PXB）的 NIC 與 CPU NUMA 節點，對效能調優極為關鍵。A、C、D 皆無法顯示硬體拓撲。"
   },
   {
     "id": "qb_051",

@@ -29,7 +29,7 @@ window.COURSE_MODULES.m1 = {
         },
         {
           heading: "2. 區域硬體可用性與配額管理（Per-Region Availability & Quotas）",
-          bodyHtml: `<p>新手最常遇到的第一個阻礙不是指令寫錯，而是建立 GPU Instance 時收到 <code>ResourceExhausted</code> 或 <code>Quota exceeded</code> 錯誤。Nebius 的 GPU 供應受限於兩個層級：</p>
+          bodyHtml: `<p>新手最常遇到的第一個阻礙原因多半與指令無關，通常是建立 GPU Instance 時收到 <code>ResourceExhausted</code> 或 <code>Quota exceeded</code> 錯誤。Nebius 的 GPU 供應受限於兩個層級：</p>
 <ul>
   <li><strong>Region 硬體可用性：</strong>不同區域（例如 <code>eu-north1</code>、<code>eu-west1</code>、<code>us-central1</code>）部署的資料中心硬體世代不同。某些最新平台（如 B200 或特定 H200 規格）可能僅在特定 Region 開放，若在未部署該硬體的 Region 查詢，清單中將看不到對應 Platform。</li>
   <li><strong>配額（Quotas）：</strong>配額按 <strong>Tenant / Project 與 Region</strong> 獨立計算，涵蓋 GPU 總卡數、vCPU、RAM、Disk 容量與 Public IP 數量。新帳號的預設高階 GPU 配額通常為 0 或極低值，以防止誤開高價機器或帳號遭盜用造成巨額帳單。</li>
@@ -143,7 +143,7 @@ users:
         },
         {
           heading: "2. 網路磁碟的分離與跨 VM 遷移（VM-A 到 VM-B）",
-          bodyHtml: `<p>網路磁碟（Network Disks）作為獨立於 VM 的一等雲端資源，最大優勢在於可以無縫從故障或舊規格的 VM-A 分離（Detach），再掛載（Attach）到新的 VM-B 上，完全無需透過網路重新複製數 TB 資料。</p>
+          bodyHtml: `<p>網路磁碟（Network Disks）作為獨立於 VM 的一等雲端資源，最大優勢在於可以直接從故障或舊規格的 VM-A 分離（Detach），再掛載（Attach）到新的 VM-B 上，完全無需透過網路重新複製數 TB 資料。</p>
 <p><strong>安全遷移標準 5 步驟（缺一不可）：</strong></p>
 <ol>
   <li><strong>在 VM-A 作業系統內強制同步並卸載：</strong>先停止存取該磁碟的程式，執行 <code>sync</code> 與 <code>sudo umount /mnt/data</code>。若未卸載就從控制平面強制分離，極易造成檔案系統中繼資料（Journal）損毀。</li>

@@ -431,7 +431,7 @@ window.COURSE_MODULES.m2 = {
       title: "計畫性與非計畫性維護：Zero-Downtime 節點排空流程",
       estMinutes: 25,
       vizId: "maint_viz",
-      firstPrincipleHook: "雲端不是抽象的魔法，底層依然是會發熱、需要更新韌體與更換零件的實體伺服器與光模組。高可用 AI 平台的目標不是「祈禱硬體永遠不維護」，而是將維護事件轉化為可預期、無資料遺失、無服務中斷的標準自動化排空作業。",
+      firstPrincipleHook: "雲端不是抽象的魔法，底層依然是會發熱、需要更新韌體與更換零件的實體伺服器與光模組。高可用 AI 平台的目標實務做法在於將維護事件轉化為可預期、無資料遺失、無服務中斷的標準自動化排空作業。",
       sections: [
         {
           heading: "1. 計畫性維護 vs 非計畫性維護：為什麼 GPU 節點無法 Live Migration？",
@@ -513,7 +513,7 @@ window.COURSE_MODULES.m2 = {
         {
           heading: "4. PodDisruptionBudgets（PDB）與分散式訓練 Checkpoint 保護",
           bodyHtml: `
-<p>執行 <code>kubectl drain</code> 時，Kubernetes 並不是粗暴地執行 <code>kubectl delete pod</code>，而是呼叫 <strong>Eviction API</strong>。Eviction API 會嚴格遵守叢集內定義的 <strong>PodDisruptionBudget（PDB）</strong>。</p>
+<p>執行 <code>kubectl drain</code> 時，Kubernetes 並請勿直接強制執行 <code>kubectl delete pod</code>，正確做法是呼叫 <strong>Eviction API</strong>。Eviction API 會嚴格遵守叢集內定義的 <strong>PodDisruptionBudget（PDB）</strong>。</p>
 <ul>
   <li><strong>推論服務保護：</strong>假設你的 vLLM 推論服務有 4 個副本（Replicas），並設定了 PDB <code>minAvailable: 3</code>（或 <code>maxUnavailable: 1</code>）。當維護同時嘗試排空 2 台節點時，Kubernetes 只會允許驅逐第 1 個副本，直到它在健康節點上啟動並通過 Readiness Probe 後，才會放行第 2 個副本的驅逐，從而實現真正的 Zero-Downtime。</li>
   <li><strong>常見陷阱（PDB 死鎖）：</strong>若某團隊錯誤地將單副本服務（<code>replicas: 1</code>）設為 <code>minAvailable: 1</code>，或將所有副本設為 <code>maxUnavailable: 0</code>，<code>kubectl drain</code> 將會無限期卡住（Blocked），導致維護視窗超時而被底層強制斷電！</li>
@@ -771,7 +771,7 @@ window.COURSE_MODULES.m2 = {
       title: "網路與儲存效能瓶頸取證（Performance Diagnostics）",
       estMinutes: 25,
       vizId: null,
-      firstPrincipleHook: "當 64 顆 H100 的平均 GPU 利用率只有 20% 時，問題幾乎從來不是「GPU 算得太慢」，而是「GPU 正在挨餓（Starvation）」。AI 訓練是一條極高速的資料輸送帶：儲存餵料太慢、CPU 預處理卡住，或是 InfiniBand 梯度同步塞車，都會讓昂貴的 GPU 閒置等待。系統化診斷的本質，是用客觀指標逐層排除，在五分鐘內鎖定真正的瓶頸層。",
+      firstPrincipleHook: "當 64 顆 H100 的平均 GPU 利用率只有 20% 時，問題幾乎從來瓶頸通常出在「GPU 正在挨餓（Starvation）」。AI 訓練是一條極高速的資料輸送帶：儲存餵料太慢、CPU 預處理卡住，或是 InfiniBand 梯度同步塞車，都會讓昂貴的 GPU 閒置等待。系統化診斷的本質，是用客觀指標逐層排除，在五分鐘內鎖定真正的瓶頸層。",
       sections: [
         {
           heading: "1. 三層瓶頸隔離法（Compute vs Storage vs Network）",
@@ -879,7 +879,7 @@ window.COURSE_MODULES.m2 = {
 <p><strong>案例背景：</strong>某團隊在 Nebius MK8s 上啟動 4 節點（共 32 顆 H100）的 LLM 預訓練任務，但 Grafana 顯示 <code>DCGM_FI_DEV_GPU_UTIL</code> 僅停留在 22%，訓練速度比單機測試還慢 3 倍。</p>
 <ol>
   <li><strong>第一層檢查（計算與 Host 資源）：</strong>執行 <code>kubectl top pod</code> 與 <code>mpstat 1</code>，CPU 使用率僅 15%，記憶體充裕，無 OOM 記錄。排除 CPU/RAM 瓶頸。</li>
-  <li><strong>第二層檢查（儲存 I/O）：</strong>在節點上執行 <code>iostat -xz 1</code>，Shared Filesystem 讀取速率平穩且 <code>await &lt; 2ms</code>，GPU 利用率並非鋸齒狀，而是長時間平緩偏低。排除儲存飢餓。</li>
+  <li><strong>第二層檢查（儲存 I/O）：</strong>在節點上執行 <code>iostat -xz 1</code>，Shared Filesystem 讀取速率平穩且 <code>await &lt; 2ms</code>，GPU 利用率曲線平穩，不會出現鋸齒，呈現長時間平緩偏低。排除儲存飢餓。</li>
   <li><strong>第三層檢查（網路與 NCCL）：</strong>查看訓練 Pod 日誌並開啟 <code>NCCL_DEBUG=INFO</code>，立即發現致命線索：
     <pre class="terminal"><span class="t-gold">NCCL WARN</span> Call to ibv_reg_mr failed with error Cannot allocate memory
 <span class="t-red">NCCL INFO</span> NET/IB : No device found. Falling back to <span class="t-red">NET/Socket (eth0)</span></pre>

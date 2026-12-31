@@ -15,7 +15,7 @@ window.COURSE_MODULES.m3 = {
       sections: [
         {
           heading: "1. 三層資源階層解剖：Tenant、Project 與 Resources",
-          bodyHtml: `<p>在 Nebius AI Cloud 中，所有雲端資源並非散落一地，而是嚴格歸屬於一個三層樹狀結構：<strong>Tenant（租戶）</strong>、<strong>Project（專案）</strong>與底層的 <strong>Cloud Resources（雲端資源）</strong>。理解這個階層是操作 IAM 權限、CLI 指令與帳單治理的前提。</p>
+          bodyHtml: `<p>在 Nebius AI Cloud 中，所有雲端資源皆受嚴格階層約束，按順序歸屬於嚴格歸屬於一個三層樹狀結構：<strong>Tenant（租戶）</strong>、<strong>Project（專案）</strong>與底層的 <strong>Cloud Resources（雲端資源）</strong>。理解這個階層是操作 IAM 權限、CLI 指令與帳單治理的前提。</p>
 <div class="table-wrap">
   <table class="spec-table">
     <thead>
@@ -105,7 +105,7 @@ window.COURSE_MODULES.m3 = {
       ],
       examTraps: [
         "考題陷阱：題目描述工程師誤在錯誤的 Region 建立了空的 Project，問如何修正。切記「無法修改或遷移 Project 的 Region」，唯一正解是刪除該空 Project 並在正確 Region 重新建立。",
-        "考題陷阱：嘗試刪除 Project 失敗時，原因不是「等待冷卻期」，而是該 Project 內仍殘留資源（如停止中的 VM、磁碟或非空 Bucket），必須先清空所有資源。",
+        "考題陷阱：嘗試刪除 Project 失敗時，原因此舉無法靠等待解決，必須該 Project 內仍殘留資源（如停止中的 VM、磁碟或非空 Bucket），必須先清空所有資源。",
         "考題陷阱：混淆 Tenant 與 Project 的職責。Billing（帳單）、Audit Logs 與 SAML 2.0 Identity Federation 屬於 Tenant 層級；Compute、Storage 與 MK8s 資源則建立在 Project 層級。"
       ],
       keyTakeaways: [
@@ -454,7 +454,7 @@ window.COURSE_MODULES.m3 = {
         {
           heading: "5. 靜態加密（Encryption at Rest）與 IAM 的關係，以及 Local SSD 例外",
           bodyHtml: `<p>在 NCO-201 考試中，有兩個極易混淆的核心安全觀念必須徹底釐清：</p>
-<p><strong>第一，靜態加密（Encryption at Rest）是 IAM 的「互補防線」，絕對不能取代 IAM。</strong>靜態加密保護的是實體儲存媒體（例如硬碟報廢、機房實體失竊或底層儲存區塊外流）。然而，當某位攻擊者竊取了具備讀取權限的 Service Account 憑證並透過合法 API 讀取 Object Storage 時，雲端系統會<strong>自動替該合法請求解密並回傳明文資料</strong>。換句話說，如果 IAM 權限設定過寬（例如誤開 Public 或亂給 Editor），再強的 AES-256 靜態加密也擋不住資料外洩。</p>
+<p><strong>第一，靜態加密（Encryption at Rest）是 IAM 的「互補防線」，絕對不能取代 IAM。</strong>靜態加密保護的是實體儲存媒體（例如硬碟報廢、機房實體失竊或底層儲存區塊外流）。然而，當某位攻擊者竊取了具備讀取權限的 Service Account 憑證並透過合法 API 讀取 Object Storage 時，雲端系統會<strong>自動替該合法請求解密並回傳明文資料</strong>。簡單說，如果 IAM 權限設定過寬（例如誤開 Public 或亂給 Editor），再強的 AES-256 靜態加密也擋不住資料外洩。</p>
 <p><strong>第二，Local SSD（本地暫存高速 NVMe）的加密與持久性例外。</strong>Nebius 的網路持久儲存（Network Block Disks、Shared Filesystems 與 Object Storage）均預設啟用透明的靜態加密；但掛載於 GPU 節點實體機上的 <strong>Local SSD</strong> 是為了追求極致 I/O 吞吐（例如訓練暫存快取、Scratch Space）而設計的暫時性儲存（Ephemeral Storage）。<strong>Local SSD 並不具備與網路儲存相同的預設平台託管持久加密保證</strong>，且在 VM 停止或重建後資料會清空。若你的合規要求強制所有暫存於 Local SSD 上的資料都必須加密，客戶必須在作業系統層自行啟用客戶端加密（例如 Linux <code>LUKS / dm-crypt</code>）。</p>`
         }
       ],
@@ -629,7 +629,7 @@ window.COURSE_MODULES.m3 = {
       title: "AI Cloud FinOps：GPU 成本治理、配額管理與 FOCUS 帳單匯出",
       estMinutes: 30,
       vizId: "bill_viz",
-      firstPrincipleHook: "一台 8x H200 GPU 節點如果忘記關機閒置一整個週末，燒掉的費用往往比數十台普通 CPU 伺服器跑一個月還要高。在 AI 雲端時代，FinOps 不是財務部門月底對帳的例行公事，而是 CloudOps 工程師每天都必須落實的算力與儲存紀律。",
+      firstPrincipleHook: "一台 8x H200 GPU 節點如果忘記關機閒置一整個週末，燒掉的費用往往比數十台普通 CPU 伺服器跑一個月還要高。在 AI 雲端時代，FinOps 這屬於工程團隊的日常維運，核心目標是 CloudOps 工程師每天都必須落實的算力與儲存紀律。",
       sections: [
         {
           heading: "1. AI 雲端成本結構剖析：錢都花去哪裡了？",
@@ -698,7 +698,7 @@ window.COURSE_MODULES.m3 = {
 <p>關於配額，有兩項 NCO-201 必考的核心特性：</p>
 <ul>
   <li><strong>配額是依 Region 獨立計算的（Per-Region）：</strong>你在 <code>eu-north1</code> 獲批了 64 張 H200 GPU 的配額，並不代表你在 <code>eu-west1</code> 也能開出 64 張 GPU。每一個 Region 的配額皆獨立追蹤與配發。</li>
-  <li><strong>雙重角色：安全護欄與容量規劃。</strong>預設配額並非用來刁難使用者，而是保護客戶免於因 Terraform 迴圈寫錯或憑證遭盜用，一夕之間被開啟數百張頂級 GPU 導致財務災難的「成本護欄（Cost Guardrail）」。</li>
+  <li><strong>雙重角色：安全護欄與容量規劃。</strong>預設配額設計原意在於保護客戶免於因 Terraform 迴圈寫錯或憑證遭盜用，一夕之間被開啟數百張頂級 GPU 導致財務災難的「成本護欄（Cost Guardrail）」。</li>
 </ul>
 <p>當團隊規劃啟動大型分散式訓練，需要超出預設上限的 GPU 數量時，必須<strong>提前在 Nebius Console 的 Quotas 頁面針對目標 Region 提交 Quota Increase Request（配額提升申請）</strong>，說明所需資源類型、數量與用途，待平台確認容量並核准後再進行部署，避免在專案上線前夕才遭遇 <code>Insufficient Quota</code> 阻斷。</p>`
         },

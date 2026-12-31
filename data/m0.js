@@ -11,7 +11,7 @@ window.COURSE_MODULES.m0 = {
       title: "從電晶體、時脈到 GPU 平行架構",
       estMinutes: 25,
       vizId: "cpu_gpu",
-      firstPrincipleHook: "一顆頂級伺服器 CPU 的價格約數千美元，而一片 NVIDIA H100 GPU 卻要價三萬美元以上，且現代大型語言模型（LLM）若沒有 GPU 幾乎無法訓練。這不是商業行銷話術，而是矽晶片面積分配與矩陣乘法物理結構決定的必然結果。",
+      firstPrincipleHook: "一顆頂級伺服器 CPU 的價格約數千美元，而一片 NVIDIA H100 GPU 卻要價三萬美元以上，且現代大型語言模型（LLM）若沒有 GPU 幾乎無法訓練。這源於硬體結構差異，背後是矽晶片面積分配與矩陣乘法物理結構決定的必然結果。",
       sections: [
         {
           heading: "1. 電晶體、二進位與時脈：電腦到底在「算」什麼？",
@@ -28,7 +28,7 @@ window.COURSE_MODULES.m0 = {
 <ul><li><strong>控制單元（Control Unit）</strong>：負責解讀複雜指令、做「如果 A 就做 B，否則做 C」的邏輯分支預測（Branch Prediction）。</li><li><strong>快取記憶體（Cache，L1/L2/L3）</strong>：距離運算核心最近、速度最快的超小倉庫，用來存放馬上要用的資料，避免核心苦等主記憶體。</li><li><strong>算術邏輯單元（ALU）</strong>：真正動手做加減乘除的計算器。</li></ul>
 <p><strong>CPU（中央處理器）是「低延遲（Latency-Oriented）」設計</strong>：它把超過 70% 的晶片面積都投資在龐大的控制單元與巨量快取記憶體上，只留一小塊面積放 8 到 128 個功能極強的 ALU。這就像聘請 <strong>16 位頂尖的物理學教授</strong>：每個人都能處理極度複雜、充滿突發邏輯轉折的任務（例如管理作業系統、處理網路封包、執行資料庫交易），而且單一任務反應速度極快。</p>
 <p><strong>GPU（圖形處理器）是「高吞吐量（Throughput-Oriented）」設計</strong>：它反其道而行，把控制單元與快取記憶體大幅縮小，把將近 80% 的晶片面積全部塞滿數千甚至上萬個構造簡單的運算核心。這就像在體育場裡安排 <strong>16,000 名小學生</strong>：你不能叫他們處理複雜的作業系統邏輯，但如果你發給每人一張簡單的乘法練習紙，讓他們同時計算，一秒鐘內完成的總計算量將徹底碾壓 16 位教授。</p>
-<p>在 NVIDIA 的現代 GPU 架構中，這些龐大的核心並不是散亂堆放的，而是有嚴密組織：</p>
+<p>在 NVIDIA 的現代 GPU 架構中，這些龐大的核心並會整理成規則陣列，亦即有嚴密組織：</p>
 <ul><li><strong>SM（Streaming Multiprocessor，串流多處理器）</strong>：GPU 內部的「軍團」單位。一片 H100 GPU 內建 132 個 SM，每個 SM 共享一小塊超高速記憶體（Shared Memory）與排程器。</li><li><strong>CUDA Cores（通用平行核心）</strong>：每個 SM 內含大量 CUDA Core（H100 總計 16,896 個），負責一般的單一數值平行加減乘除運算。</li><li><strong>Tensor Cores（張量核心）</strong>：現代 AI 算力的真正心臟（H100 內建 528 個第四代 Tensor Core）。普通 CUDA Core 一個時脈只能算「兩個數字相乘」，而 Tensor Core 一個時脈可以直接算完「整個小矩陣的相乘與累加」，專為深度學習量身打造。</li></ul>`
         },
         {
@@ -43,7 +43,7 @@ window.COURSE_MODULES.m0 = {
 <span class="t-cyan"># 關鍵洞察：</span>
 結果矩陣 C 裡面的四個格子（17、26、9、22），彼此之間「完全沒有先後依賴關係」！
 格子的計算不需要等上一個格子算完。
-在真實 LLM 中，這不是 2x2，而是 8,192 × 8,192 的巨大矩陣，一次就有 6,700 萬個獨立格子要算！</div>
+在真實 LLM 中，這規模遠大於 2x2，實際達到 8,192 × 8,192 的巨大矩陣，一次就有 6,700 萬個獨立格子要算！</div>
 <p>正是因為矩陣乘法裡數千萬個格子<strong>完全獨立、沒有複雜的 if/else 邏輯判斷</strong>，它成了 GPU 平行架構的天作之合。CPU 必須把這幾千萬個格子排成少數隊伍慢慢算；GPU 則把整個矩陣切成小塊，一口氣派發給上百個 SM 與上萬個核心同時計算，再交由 Tensor Core 在單一時脈內完成一整塊 <code>D = A × B + C</code> 的乘加運算（Fused Multiply-Add）。這就是為什麼在 AI 任務上，單片 H100 的算力可以輕鬆超越數十顆頂級 CPU 的總和。</p>`
         },
         {
@@ -94,7 +94,7 @@ window.COURSE_MODULES.m0 = {
       title: "記憶體階梯、儲存三分類與 GPU 飢餓原理",
       estMinutes: 25,
       vizId: "mem_pipe",
-      firstPrincipleHook: "租用一台 8×H100 伺服器每小時花費數十美元，但真實世界裡有超過一半的團隊讓昂貴的 GPU 有 70% 的時間在發呆空轉。罪魁禍首通常不是 GPU 壞了，而是資料從硬碟送到 GPU 顯存的這條「供應鏈」嚴重塞車。",
+      firstPrincipleHook: "租用一台 8×H100 伺服器每小時花費數十美元，但真實世界裡有超過一半的團隊讓昂貴的 GPU 有 70% 的時間在發呆空轉。罪魁禍首通常問題通常不在 GPU 硬體，主因是資料從硬碟送到 GPU 顯存的這條「供應鏈」嚴重塞車。",
       sections: [
         {
           heading: "1. 記憶體階梯（Memory Hierarchy）：速度、容量與價格的物理三角",
@@ -118,7 +118,7 @@ window.COURSE_MODULES.m0 = {
 - 即使開了 64 個平行執行緒，加上大量的 HTTP 連線與中繼資料開銷，總吞吐量可能只有 200 MB/s (0.2 GB/s)。
 - 結果：GPU 需要 16 GB/s，實際只拿到 0.2 GB/s！
 - 理論 GPU 運算利用率暴跌至：0.2 / 16 = <span class="t-red">1.25%</span>（你花 100% 的錢，浪費了 98.75% 的算力！）</div>
-<p>這也是為什麼在雲端 AI 維運中，看到 <code>nvidia-smi</code> 顯示 <strong>GPU-Util 在 0% 與 100% 之間劇烈鋸齒狀跳動</strong>，或是長期低於 20%，工程師第一時間檢查的絕不是「GPU 要不要換更強的」，而是檢查<strong>儲存吞吐量、CPU 資料解壓縮瓶頸，以及檔案大小</strong>。</p>
+<p>這也是為什麼在雲端 AI 維運中，看到 <code>nvidia-smi</code> 顯示 <strong>GPU-Util 在 0% 與 100% 之間劇烈鋸齒狀跳動</strong>，或是長期低於 20%，工程師第一時間檢查的絕真正的問題在於檢查<strong>儲存吞吐量、CPU 資料解壓縮瓶頸，以及檔案大小</strong>。</p>
 <p>解決 GPU 飢餓的三大標準工程手段：</p>
 <ol><li><strong>打包小檔案（Sharding）</strong>：絕對不要把 1,000 萬張 50 KB 的零碎圖片直接散放在儲存系統裡。務必預先打包成每個 100 MB 至 1 GB 的大型連續檔案（例如 <code>WebDataset (.tar)</code>、<code>Parquet</code> 或 <code>TFRecord</code>），把「百萬次隨機小讀取」變成「少數幾次高速連續讀取」。</li><li><strong>熱資料分層（Tiering / Staging）</strong>：將冷資料長期存放在最便宜的 Object Storage，訓練前先同步至高效能 <strong>Shared Filesystem</strong> 或節點上的 <strong>Local NVMe SSD</strong>。</li><li><strong>非同步預取（Prefetching）</strong>：在 PyTorch DataLoader 開啟多工作行程（<code>num_workers</code>）與鎖頁記憶體（<code>pin_memory=True</code>），讓 CPU 在 GPU 算第 N 批資料的同時，提前把第 N+1 批資料搬進 RAM。</li></ol>`
         },
@@ -282,7 +282,7 @@ $ ssh -i ~/.ssh/id_ed25519 ubuntu@203.0.113.45</div>`
       sections: [
         {
           heading: "1. 封包如何旅行？簡化版 OSI L2 / L3 / L4 層與連接埠（Port）",
-          bodyHtml: `<p>電腦在網路上傳輸資料時，並不是把一整部 10 GB 的檔案一口氣塞進網路線，而是把它切成數百萬個極小包裹，稱為<strong>封包（Packet）</strong>。每個封包在寄出前，會像俄羅斯娃娃一樣層層套上三層關鍵信封（對應 OSI 網路模型最核心的三層）：</p>
+          bodyHtml: `<p>電腦在網路上傳輸資料時，並網路不會把整份 10 GB 檔案一口氣傳送，系統會把它切成數百萬個極小包裹，稱為<strong>封包（Packet）</strong>。每個封包在寄出前，會像俄羅斯娃娃一樣層層套上三層關鍵信封（對應 OSI 網路模型最核心的三層）：</p>
 <ul><li><strong>L2 資料連結層（Data Link / Ethernet）</strong>：信封上寫的是網卡出廠燒死的全球唯一實體門牌<strong>MAC Address</strong>。它只負責把封包送到「同一個區域網路交換器（Switch）」上的下一跳設備。</li><li><strong>L3 網路層（Network / IP）</strong>：信封上寫的是邏輯郵遞地址<strong>IP Address</strong>。路由器（Router）會看這個 IP 地址，決定封包該跨越哪幾座城市與機房，最終抵達目標伺服器。</li><li><strong>L4 傳輸層（Transport / TCP 或 UDP）</strong>：決定這份包裹的「寄送保證」與「收件人分機號碼（<strong>Port，連接埠</strong>）」。
   <ul><li><strong>TCP（傳輸控制協定）</strong>：像掛號信。正式傳資料前必須先做「三次交握（3-Way Handshake：SYN → SYN-ACK → ACK）」確認對方在線，遺失封包會自動重傳、保證順序不亂。SSH、網頁、資料庫、API 幾乎全走 TCP。</li><li><strong>UDP（使用者資料報協定）</strong>：像直接往對方信箱丟明信片。不做交握、不保證重傳，延遲極低，常用於 DNS 查詢與即時影音串流。</li></ul>
 </li></ul>
@@ -348,7 +348,7 @@ $ ssh -i ~/.ssh/id_ed25519 ubuntu@203.0.113.45</div>`
         {
           heading: "2. VM 的開機碟（Boot Disk）與 cloud-init 自動化初始化",
           bodyHtml: `<p>當你在 Nebius 控制台點下「建立一台 Ubuntu 24.04 GPU 虛擬機」，短短不到一分鐘後，你就能用自己的 SSH 私鑰登入，甚至連 Docker、NVIDIA 驅動與你指定掛載的共享資料夾都已經準備好了。這背後是怎麼發生的？</p>
-<p>雲端商並不是派工程師手動幫你安裝作業系統，而是複製一份預先製作好的<strong>作業系統映像（OS Image）</strong>到你的 <strong>Boot Disk（開機區塊碟）</strong>上。當這台全新的 VM 第一次通電啟動時，作業系統內建的一支標準化初始化代理程式 <strong><code>cloud-init</code></strong> 會自動醒來，向雲端平台讀取你提交的設定檔（稱為 <strong>User Data</strong>，採用 YAML 格式），依序完成建帳號、寫入 SSH 公鑰、掛載磁碟、安裝套件與啟動服務。</p>
+<p>雲端商並雲端平台透過自動化流程處理，系統會複製一份預先製作好的<strong>作業系統映像（OS Image）</strong>到你的 <strong>Boot Disk（開機區塊碟）</strong>上。當這台全新的 VM 第一次通電啟動時，作業系統內建的一支標準化初始化代理程式 <strong><code>cloud-init</code></strong> 會自動醒來，向雲端平台讀取你提交的設定檔（稱為 <strong>User Data</strong>，採用 YAML 格式），依序完成建帳號、寫入 SSH 公鑰、掛載磁碟、安裝套件與啟動服務。</p>
 <div class="terminal"><span class="t-dim"># 經典的 cloud-init 設定檔（User Data）範例：開機第一行必須是 #cloud-config</span>
 <span class="t-gold">#cloud-config</span>
 users:
@@ -374,7 +374,7 @@ runcmd:
 <p>從 Linux 核心的視角來看，一個正在運行的 Docker 容器，本質上只是一個<strong>普通的 Linux 行程（Process）</strong>，它跟同一台主機上其他容器<strong>共用同一個 Host Linux Kernel</strong>。之所以容器裡的程式會產生「我獨佔了一台全新電腦」的錯覺，全靠 Linux Kernel 內建的兩大核心技術：</p>
 <ul><li><strong>Namespaces（命名空間，管「看得到什麼」）</strong>：幫這個行程戴上一副 VR 隔離眼鏡。透過 PID Namespace，容器以為自己就是 PID 1，完全看不到主機上其他程式；透過 Network Namespace，它擁有自己獨立的虛擬 IP 與 Port 空間；透過 Mount Namespace，它只能看到自己的獨立檔案目錄樹。</li><li><strong>cgroups（Control Groups，管「能用多少資源」）</strong>：幫這個行程設下嚴格的硬體配額上限。例如限制這個容器最多只能吃 4 顆 CPU 核心與 16 GB RAM。一旦它試圖吃超過 16 GB 記憶體，主機 Kernel 的 OOM Killer 就會立刻將它終止（Exit Code 137），保護同一台機器上的其他容器不受拖累。</li></ul>
 <div class="table-wrap"><table class="spec-table"><thead><tr><th>比較項目</th><th>虛擬機（VM）</th><th>容器（Container）</th></tr></thead><tbody><tr><td><strong>隔離層級</strong></td><td>硬體層級隔離（經由 Hypervisor），各自擁有完整 Guest OS Kernel</td><td>行程層級隔離（Namespaces + cgroups），共用 Host OS Kernel</td></tr><tr><td><strong>啟動速度</strong></td><td>數十秒至數分鐘（必須走完整開機流程）</td><td><strong>毫秒至數秒</strong>（本質只是啟動一個行程）</td></tr><tr><td><strong>體積與資源開銷</strong></td><td>大（數 GB 至數十 GB，需額外承擔 Guest OS 記憶體開銷）</td><td>極輕量（數十 MB 至數 GB，幾乎無額外作業系統開銷）</td></tr><tr><td><strong>核心解決的問題</strong></td><td>多租戶強安全隔離、切分實體伺服器硬體</td><td>解決「在我電腦能跑、上伺服器就壞」的環境依賴一致與秒級彈性擴縮</td></tr></tbody></table></div>
-<p>在真實雲端架構裡，VM 與容器並不是互相取代的敵人，而是<strong>上下層搭檔</strong>：雲端平台先用 Hypervisor 把裸金屬切成安全的 VM（即 Kubernetes 的 Worker Node），然後我們再在這些 VM 裡面跑成千上萬個輕量快速的容器！</p>`
+<p>在真實雲端架構裡，VM 與容器並兩者各司其職，屬於<strong>上下層搭檔</strong>：雲端平台先用 Hypervisor 把裸金屬切成安全的 VM（即 Kubernetes 的 Worker Node），然後我們再在這些 VM 裡面跑成千上萬個輕量快速的容器！</p>`
         },
         {
           heading: "4. 容器映像（Image）的分層結構與 Dockerfile 逐行白話解析",
@@ -419,7 +419,7 @@ runcmd:
       ],
       keyTakeaways: [
         "Hypervisor（如 KVM）透過硬體虛擬化切分出各自擁有獨立 Guest OS 的 VM，並藉 GPU Passthrough 提供近原生算力；cloud-init 負責 VM 首次開機的自動化初始化。",
-        "容器不是迷你 VM，而是共用 Host Kernel 的 Linux 行程，靠 Namespaces 隔離視野、靠 cgroups 限制 CPU/RAM 上限。",
+        "容器容器與迷你 VM 不同，本質屬於共用 Host Kernel 的 Linux 行程，靠 Namespaces 隔離視野、靠 cgroups 限制 CPU/RAM 上限。",
         "容器映像由多層唯讀層疊加而成，Dockerfile 應將變動頻率低的依賴安裝放在上層、常改的程式碼放在下層以最大化建置快取。",
         "Container Registry 管理映像的 Push/Pull 分發；生產環境務必鎖定不可變版本標籤，並正確設定私有倉庫拉取權限。"
       ]
