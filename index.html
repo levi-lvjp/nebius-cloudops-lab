@@ -609,6 +609,92 @@
   .placeholder-box h2 { font-size: 20px; margin-bottom: 10px; }
   .placeholder-box p { color: var(--text-muted); max-width: 560px; margin: 0 auto 14px; font-size: 14px; }
 
+  /* Deep Textbook Sections */
+  .deep-section {
+    margin-top: 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .deep-head {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .deep-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    background: var(--gold-soft);
+    border: 1px solid rgba(240, 192, 90, 0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .deep-head h3 {
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .deep-block {
+    margin-top: 16px;
+  }
+  .deep-block h4 {
+    font-size: 14.5px;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .deep-block p, .deep-block li {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .deep-block ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .deep-block strong { color: var(--text); }
+  .deep-note {
+    margin-top: 10px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: rgba(88, 196, 221, 0.08);
+    border-left: 3px solid var(--cyan);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 10px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 520px;
+  }
+  .spec-table th, .spec-table td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .spec-table th {
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-weight: 600;
+    font-family: var(--font-sans);
+  }
+  .spec-table td { color: var(--text-muted); }
+  .spec-table tr:last-child td { border-bottom: none; }
+
   .mobile-menu-btn {
     display: none;
     background: var(--bg-card);
@@ -756,7 +842,7 @@ const MODULES = {
       { id: "m1_net", label: "1.3 VPC 與 InfiniBand" },
       { id: "m1_k8s", label: "1.4 Managed K8s + GPU" },
       { id: "m1_health", label: "1.5 健康驗證與排查" },
-      { id: "m1_quiz", label: "1.6 模擬考題 (8題)" }
+      { id: "m1_quiz", label: "1.6 模擬考題 (11題)" }
     ]
   },
   m2: {
@@ -766,7 +852,7 @@ const MODULES = {
       { id: "m2_maint", label: "2.2 維護與 Cordon/Drain" },
       { id: "m2_health", label: "2.3 GPU/IB 故障升級" },
       { id: "m2_obs", label: "2.4 Observability 儀表板" },
-      { id: "m2_quiz", label: "2.5 模擬考題 (7題)" }
+      { id: "m2_quiz", label: "2.5 模擬考題 (9題)" }
     ]
   },
   m3: {
@@ -776,7 +862,7 @@ const MODULES = {
       { id: "m3_iam", label: "3.2 IAM Groups & Roles" },
       { id: "m3_sec", label: "3.3 SecretStash & 責任邊界" },
       { id: "m3_bill", label: "3.4 Billing 與 Cost Hygiene" },
-      { id: "m3_quiz", label: "3.5 模擬考題 (7題)" }
+      { id: "m3_quiz", label: "3.5 模擬考題 (10題)" }
     ]
   },
   m4: {
@@ -785,7 +871,7 @@ const MODULES = {
       { id: "m4_orch", label: "4.1 編排模型選擇器" },
       { id: "m4_sop", label: "4.2 Soperator (Slurm)" },
       { id: "m4_pipe", label: "4.3 端到端資料管線" },
-      { id: "m4_quiz", label: "4.4 模擬考題 (6題)" }
+      { id: "m4_quiz", label: "4.4 模擬考題 (8題)" }
     ]
   },
   mock: {
@@ -1032,6 +1118,8 @@ function renderTopbar() {
 
 function navFooterHTML() {
   const mod = MODULES[currentMod];
+  const chId = mod.chapters[currentChapterIdx].id;
+  const deepHtml = (window.DEEP_CONTENT && window.DEEP_CONTENT[chId]) ? window.DEEP_CONTENT[chId] : "";
   const hasPrev = currentChapterIdx > 0;
   const hasNext = currentChapterIdx < mod.chapters.length - 1;
   const nextModMap = {
@@ -1043,6 +1131,7 @@ function navFooterHTML() {
   };
   const nextMod = nextModMap[currentMod];
   return `
+    ${deepHtml}
     <div class="stage-nav">
       <button class="ctrl-btn" ${hasPrev ? "" : "disabled style='opacity:.4;cursor:default'"} onclick="stepChapter(-1)">← 上一節</button>
       <span style="font-size:12px;color:var(--text-dim);font-family:var(--font-mono)">${currentChapterIdx + 1} / ${mod.chapters.length}</span>
@@ -4136,6 +4225,811 @@ window.submitMockExam = function() {
 
 
 /* =========================================================
+   DEEP TEXTBOOK CONTENT: MODULE 0 (ZERO TO AI CLOUDOPS)
+   ========================================================= */
+window.DEEP_CONTENT = window.DEEP_CONTENT || {};
+
+Object.assign(window.DEEP_CONTENT, {
+  m0_cpu_gpu: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · 硬體與運算底層原理</span>
+        <h3>從零看懂 AI 伺服器的內部構造（零硬體基礎必讀）</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 什麼是矩陣乘法（Matrix Multiplication / GEMM）與 Precision（精度）？</h4>
+        <p>大語言模型（LLM）在電腦裡不是魔法，本質上是由數十億個小數（稱為 <strong>Weights 權重</strong>）組成的巨大數字表格。當你輸入一句話，電腦把文字轉成數字向量，再與這些表格做數十億次 <code>a × b + c</code> 運算。</p>
+        <ul>
+          <li><strong>FP32（32-bit 單精度浮點數）：</strong>每個數字佔 4 Bytes，精確但佔記憶體。</li>
+          <li><strong>BF16 / FP16（16-bit 半精度）：</strong>每個數字佔 2 Bytes，現代 AI 訓練主流。例如一個 70B（700 億參數）模型用 BF16 存放，光權重本身就需要 <code>70B × 2 Bytes ≈ 140 GB</code> VRAM（還不含訓練時的梯度與優化器狀態！）。</li>
+          <li><strong>FP8 / INT8 / INT4（量化 Quantization）：</strong>把數字壓縮到 1 Byte 甚至 0.5 Byte，大幅降低 VRAM 消耗並加速推論（Inference）。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. NVIDIA 旗艦 GPU 規格對照（Nebius 常見機型）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>GPU 型號</th><th>單卡 VRAM (HBM)</th><th>記憶體頻寬</th><th>機內互連</th><th>典型場景</th></tr></thead>
+            <tbody>
+              <tr><td><code>L40S</code></td><td>48 GB GDDR6</td><td>864 GB/s</td><td>PCIe</td><td>推論、微調、影像生成、開發測試</td></tr>
+              <tr><td><code>H100 SXM</code></td><td>80 GB HBM3</td><td>3.35 TB/s</td><td>NVLink 900 GB/s</td><td>多機大規模預訓練與高吞吐推論</td></tr>
+              <tr><td><code>H200 SXM</code></td><td>141 GB HBM3e</td><td>4.8 TB/s</td><td>NVLink 900 GB/s</td><td>超大模型（如 70B/405B）訓練與長上下文推論</td></tr>
+              <tr><td><code>B200 / B300</code></td><td>180+ GB HBM3e</td><td>8.0 TB/s</td><td>NVLink 1.8 TB/s</td><td>前沿千億/萬億參數模型訓練與 FP4/FP8 推論</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="deep-note"><strong>第一性原理記法：</strong>看到「單卡放不下 70B 模型（140GB）但不想跨卡切分」，H200（141GB）就是為此而生；而 <code>SXM</code> 代表直接焊在高速底板並具備 <strong>NVLink</strong>，遠勝普通插槽的 <code>PCIe</code> 版本。</p>
+      </div>
+
+      <div class="deep-block">
+        <h4>3. 什麼是 CUDA、Driver 與 Container Toolkit？</h4>
+        <ul>
+          <li><strong>NVIDIA Driver（驅動程式）：</strong>裝在作業系統（Linux）核心層的翻譯官，沒有它，Linux 根本不知道主機板上插了 GPU。</li>
+          <li><strong>CUDA（Compute Unified Device Architecture）：</strong>NVIDIA 的平行計算開發平台。PyTorch 等 AI 框架會呼叫 CUDA 把數學題交給 GPU 算。</li>
+          <li><strong>版本相容鐵律：</strong>Driver 版本必須大於或等於容器內 CUDA 所需的最低版本（向下相容）。因此 Nebius Managed Kubernetes 允許你鎖定 Node Image 版本，避免意外升級破壞 CUDA 相容性。</li>
+        </ul>
+      </div>
+    </div>
+  `,
+
+  m0_mem: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · 儲存、檔案系統與 Linux 基礎</span>
+        <h3>從零搞懂 Block、File、Object 三種儲存與 Linux 掛載（Mount）</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 什麼是 Block Storage（區塊儲存）、File Storage（檔案儲存）與 Object Storage（物件儲存）？</h4>
+        <p>如果你以前只用過 Windows 的 C 槽與 Google Drive，用這個第一性原理對照立刻秒懂：</p>
+        <ul>
+          <li><strong>Block Storage（區塊儲存，如 Network SSD / Local NVMe）：</strong>就像一塊剛買來的全新空白硬碟。作業系統看到的是原始空間（如 <code>/dev/vdb</code>），必須先格式化成檔案系統（如 <code>ext4</code> 或 <code>xfs</code>），再<strong>掛載（Mount）</strong>到某個資料夾（如 <code>/mnt/data</code>）才能存檔。速度極快，但傳統上一次只能插在一台電腦上（Single-writer）。</li>
+          <li><strong>File Storage（檔案儲存，如 Nebius Shared Filesystem）：</strong>已經格式化好、具備完整資料夾樹狀結構且符合 <strong>POSIX 標準</strong>（支援檔案權限、隨機讀寫、檔案鎖）的網路磁碟機。最大優勢是<strong>多台伺服器可以同時掛載同一個資料夾並同時讀寫</strong>。</li>
+          <li><strong>Object Storage（物件儲存，如 Nebius Object Storage / AWS S3）：</strong>沒有傳統作業系統的硬碟分區概念，所有檔案都以「物件（Object = 資料本身 + Metadata + 唯一 Key 名稱）」存在 <strong>Bucket（儲存桶）</strong>裡，透過 HTTP/HTTPS API（<code>PUT / GET / DELETE</code>）整包上傳下載。無法直接修改檔案中間某一行，但容量近乎無限、持久性最高、價格最便宜。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. 雲端維運必懂的 5 個 Linux 儲存與系統檢查指令</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>指令</th><th>白話用途</th><th>實戰排錯意義</th></tr></thead>
+            <tbody>
+              <tr><td><code>lsblk</code></td><td>列出所有連接到主機的實體/虛擬硬碟</td><td>確認新附加的 Network SSD 或 Local NVMe 有沒有被系統偵測到</td></tr>
+              <tr><td><code>df -h</code></td><td>查看已掛載磁碟的使用率與剩餘空間</td><td>訓練突然報 <code>No space left on device</code> 時第一步查它</td></tr>
+              <tr><td><code>mount</code></td><td>將硬碟或 Shared Filesystem 接到資料夾</td><td>確認 Shared Filesystem 是否正確掛載在預期路徑</td></tr>
+              <tr><td><code>iostat -xz 1</code></td><td>即時觀察硬碟讀寫延遲與 <code>%iowait</code></td><td>判斷 GPU 利用率低是不是因為硬碟讀取排隊卡死</td></tr>
+              <tr><td><code>dmesg -T</code></td><td>查看 Linux 核心硬體日誌</td><td>抓實體硬體錯誤、NVIDIA Xid 錯誤與 OOM Killer 殺行程紀錄</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `,
+
+  m0_ib: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · 網路基礎、CIDR 與互連拓撲</span>
+        <h3>零基礎也能完全看懂：IP、CIDR 子網遮罩、NVLink 與 InfiniBand</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 什麼是 IPv4、Private IP、Public IP 與 CIDR（例如 <code>10.0.0.0/16</code>）？</h4>
+        <ul>
+          <li><strong>IPv4 位址：</strong>由 4 組 0–255 的數字組成（共 32 個位元 bit），就像網路上的門牌號碼。</li>
+          <li><strong>Private IP（私有 IP）：</strong>只能在雲端內部虛擬網路（VPC）內互相溝通（如 <code>10.x.x.x</code>、<code>172.16.x.x</code>、<code>192.168.x.x</code>），外部網際網路無法直接連入，安全且免費。</li>
+          <li><strong>Public IP（公有 IP）：</strong>暴露在網際網路上的門牌。需要從家裡筆電 SSH 連進雲端 VM，或對外提供網站/API 時才需要。</li>
+          <li><strong>CIDR 記法（如 <code>10.0.1.0/24</code>）：</strong>斜線後的數字代表「前幾個 bit 固定不變（網路前綴）」。剩餘的 bit 用來分配給機器。<code>/24</code> 代表剩下 <code>32 - 24 = 8</code> bits，即 <code>2^8 = 256</code> 個位址（扣除保留位址約可用 250 台機器）；<code>/16</code> 則有 <code>65,536</code> 個位址；<code>0.0.0.0/0</code> 代表「全世界所有 IP 位址」（常用於預設對外路由）。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. AI 叢集三層高速互連（切勿混淆！）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>互連技術</th><th>連接範圍</th><th>典型頻寬</th><th>考場定位</th></tr></thead>
+            <tbody>
+              <tr><td><strong>NVLink / NVSwitch</strong></td><td><strong>單一節點內</strong>的 8 張 GPU 之間（Scale-up）</td><td>900 GB/s – 1.8 TB/s</td><td>機內 8 卡極速互傳，比 PCIe 快 10 倍以上</td></tr>
+              <tr><td><strong>InfiniBand (RDMA)</strong></td><td><strong>跨節點</strong>的 GPU 之間（Scale-out）</td><td>高達 3.2 Tbps / 節點（8×400Gbps）</td><td>多機分散式訓練 All-Reduce 專用高速光纖網</td></tr>
+              <tr><td><strong>VPC Ethernet (TCP/IP)</strong></td><td>節點管理、SSH、K8s API、下載 Object Storage</td><td>10 – 100 Gbps</td><td>控制平面與一般資料平面；若訓練退回這層速度會暴跌</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="deep-note"><strong>什麼是 NCCL？</strong> NVIDIA Collective Communications Library，是負責協調所有 GPU 一起做 <code>All-Reduce</code>（梯度加總平均）、<code>All-Gather</code> 等集體通訊的底層函式庫。它會自動優先走 NVLink（機內）與 InfiniBand RDMA（機間）；若設定錯誤才會退回慢速 TCP/IP。</p>
+      </div>
+    </div>
+  `,
+
+  m0_layers: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · 容器與 Kubernetes 核心物件全解</span>
+        <h3>不懂編程也要背熟的 Kubernetes 8 大核心概念</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 為什麼需要 Container Image 與 Container Registry？</h4>
+        <p>把 AI 程式、PyTorch、特定版本 CUDA 與相依套件打包成一個唯讀壓縮藍圖，稱為 <strong>Container Image（容器映像檔）</strong>。存放這些藍圖的私人倉庫稱為 <strong>Container Registry</strong>（Nebius 內建 Nebius Container Registry）。當 Kubernetes 要啟動任務時，會從 Registry 把 Image 拉（Pull）到 GPU 節點上執行。</p>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. Kubernetes 必懂 8 大物件（考題高頻名詞）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>K8s 物件</th><th>白話比喻</th><th>在 AI CloudOps 中的角色</th></tr></thead>
+            <tbody>
+              <tr><td><code>Node</code></td><td>一台實體或虛擬 GPU 伺服器</td><td>提供 CPU、RAM、GPU 算力的工人；多個同規格 Node 組成 <strong>Node Group</strong></td></tr>
+              <tr><td><code>Pod</code></td><td>最小排程單位（包裹 1 個或多個容器）</td><td>你的訓練進程或推論伺服器就是跑在 Pod 裡；透過 <code>limits: nvidia.com/gpu: 8</code> 申請 GPU</td></tr>
+              <tr><td><code>Deployment</code></td><td>長駐服務的自動保母</td><td>維持指定數量的推論 Pod 永遠存活，支援滾動更新（Rolling Update）</td></tr>
+              <tr><td><code>Job / PyTorchJob</code></td><td>一次性任務管理器</td><td>跑完訓練或資料前處理就結束，失敗會自動重試</td></tr>
+              <tr><td><code>DaemonSet</code></td><td>「每台節點必裝一份」的系統代理</td><td>NVIDIA GPU Driver、Device Plugin、DCGM 監控代理就是用 DaemonSet 佈署到每台 GPU 節點</td></tr>
+              <tr><td><code>Service / Ingress</code></td><td>固定門牌與負載平衡器</td><td>把外部 HTTPS 請求穩定分流給背後不斷擴縮的推論 Pods</td></tr>
+              <tr><td><code>PVC (PersistentVolumeClaim)</code></td><td>Pod 的「硬碟申請單」</td><td>透過 CSI Driver 把 Nebius Shared Filesystem 掛載進 Pod 裡讀寫</td></tr>
+              <tr><td><code>Taint &amp; Toleration</code></td><td>「禁止進入告示牌」與「通行證」</td><td>給昂貴 GPU 節點貼上 Taint，阻擋一般 CPU 雜務 Pod 亂跑上去浪費 GPU；只有帶 Toleration 的 AI Pod 才能進駐</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `
+});
+
+
+/* =========================================================
+   DEEP TEXTBOOK CONTENT: MODULE 1 (DOMAIN 2 · ~35% WEIGHT)
+   ========================================================= */
+window.DEEP_CONTENT = window.DEEP_CONTENT || {};
+
+Object.assign(window.DEEP_CONTENT, {
+  m1_vm: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · COMPUTE VM 生命週期與 SSH 機制</span>
+        <h3>Nebius Compute VM 完整規格、生命週期狀態與實操指令</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. Compute Instance 的核心組成要素</h4>
+        <ul>
+          <li><strong>Platform &amp; Preset：</strong>在 Nebius 中，每台 VM 都由「硬體平台（如 <code>gpu-h200-sxm</code>、<code>gpu-b200-sxm</code>、<code>cpu-d3</code>）」與「預設規格（如 <code>1gpu-16vcpu-200gb</code> 或 <code>8gpu-128vcpu-1600gb</code>）」決定。</li>
+          <li><strong>Boot Disk（開機磁碟）：</strong>每台 VM 必有一個開機磁碟，且永遠是 <strong>Block Storage（網路 SSD 區塊儲存）</strong>，從指定的 OS Image（如預裝 NVIDIA Driver 與 CUDA 的 Ubuntu AI Image）建立。</li>
+          <li><strong>cloud-init 初始化腳本：</strong>VM 第一次開機時自動執行的設定腳本，用來建立使用者帳號、寫入 SSH Public Key、安裝初期套件或自動掛載磁碟。</li>
+          <li><strong>保留帳號限制：</strong><code>root</code> 與 <code>admin</code> 為系統保留名稱，不可在 cloud-init 中設定。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. VM 狀態轉換與計費/資料影響（高頻考點）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>操作</th><th>GPU / CPU 算力計費</th><th>Network SSD 資料</th><th>Local NVMe 資料</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Running（運行中）</strong></td><td>全額計費</td><td>保留並計費</td><td>保留</td></tr>
+              <tr><td><strong>OS Reboot（系統內重開機）</strong></td><td>持續計費</td><td>保留</td><td><strong>通常保留</strong>（因未離開實體主機）</td></tr>
+              <tr><td><strong>Stop（雲端停止 VM）</strong></td><td><strong>停止計費（省錢關鍵！）</strong></td><td>保留（仍計儲存費）</td><td><strong>完全清空銷毀！</strong></td></tr>
+              <tr><td><strong>Delete（刪除 VM）</strong></td><td>停止計費</td><td>依設定可保留獨立磁碟或一併刪除</td><td><strong>完全清空銷毀！</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="deep-block">
+        <h4>3. 必懂 Nebius CLI Compute 指令</h4>
+        <div class="terminal"># 列出專案中所有 VM 實例
+nebius compute instance list
+
+# 停止 / 啟動開發用 GPU VM（控管成本）
+nebius compute instance stop --id &lt;instance-id&gt;
+nebius compute instance start --id &lt;instance-id&gt;
+
+# 檢視可用硬體平台與機型
+nebius compute platform list</div>
+      </div>
+    </div>
+  `,
+
+  m1_storage: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · NEBIUS 完整 6 種儲存細分規格</span>
+        <h3>不只 4 類：官方文件必考的 3 種 Network SSD 差異與 Local SSD 陷阱</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 官方 Block Storage（Disks）完整對照表</h4>
+        <p>很多考生只背了「Network SSD」，結果考題出現 <code>network-ssd-nonreplicated</code> 和 <code>network-ssd-io-m3</code> 時直接傻眼。這張表請務必吃透：</p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>磁碟類型</th><th>複製冗餘（Redundancy）</th><th>效能與加密</th><th>適用場景與考場陷阱</th></tr></thead>
+            <tbody>
+              <tr><td><code>network-ssd</code></td><td>有冗餘複製</td><td>標準高速；建立時可選加密</td><td>一般 VM Boot Disk、需跨 VM 卸載搬移的持久化資料與 Checkpoint</td></tr>
+              <tr><td><code>network-ssd-nonreplicated</code></td><td><strong>無冗餘！實體壞掉資料即永久遺失</strong></td><td>極高 IOPS / 吞吐；建立時可選加密</td><td>效能敏感的暫存空間，或由應用層自行做叢集複製的架構；<strong>絕不可放唯一關鍵資料</strong></td></tr>
+              <tr><td><code>network-ssd-io-m3</code></td><td><strong>3 副本鏡像（M3 = Mirrors 3）</strong></td><td>等同 non-replicated 的極速 + 完整高可靠；支援加密</td><td>既要極致 IOPS 又絕不能掉資料的關鍵後端儲存（如分散式檔案系統後端）</td></tr>
+              <tr><td><code>local</code> (Local NVMe)</td><td>無冗餘，實體綁死單一宿主機</td><td>最低延遲；容量由 Preset 固定不可自訂；<strong>Nebius 不加密</strong></td><td>極速 Scratch / Cache。<strong>Stop、Delete 或主機遷移時資料即刻清除！</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. Shared Filesystem 與 Object Storage 進階考點</h4>
+        <ul>
+          <li><strong>Shared Filesystem（<code>nebius compute filesystem</code>）：</strong>支援多台 VM 同時掛載（POSIX），在 Kubernetes 透過 <strong>Nebius CSI Driver</strong> 以 PVC 形式掛載給不同節點上的 Pods（在 Solutions Library Terraform 模板中可用 <code>enable_filestore = true</code> 自動建置並設為預設 StorageClass）。</li>
+          <li><strong>Object Storage（<code>nebius storage bucket</code>）：</strong>完全相容 AWS S3 API。具備 <strong>Lifecycle Policies</strong>（可自動將舊資料轉入較便宜的儲存層級或自動過期刪除）、<strong>Smart Cache</strong>（加速頻繁讀取）、<strong>Inventory</strong> 與 <strong>Transfer</strong>（跨雲/跨區遷移資料）。</li>
+        </ul>
+      </div>
+    </div>
+  `,
+
+  m1_net: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · VPC 路由、NAT 出口、Security Groups 與 InfiniBand</span>
+        <h3>Nebius VPC 網路細節與 InfiniBand Fabric 運作機制</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. Nebius VPC 五大核心元件</h4>
+        <ul>
+          <li><strong>Network &amp; Subnets：</strong>建立新 Project 時平台會自動配好預設 Network、Private Address Pool、Public Pool（如 <code>default-public-pool</code>）與 Routing Table。每個 Subnet 綁定一張 Routing Table。</li>
+          <li><strong>Pools &amp; Allocations：</strong>Pool 定義一段 IP 位址池；Allocation 則是將某個具體 IPv4 綁定到網路介面（NIC）或 Subnet。</li>
+          <li><strong>Default Egress Gateway（<code>0.0.0.0/0</code>）的兩種行為：</strong>
+            <br/>① 若 VM 介面有附加 Public IP Allocation，對外流量直接使用該 Public IP。
+            <br/>② 若 VM <strong>沒有</strong> Public IP，預設出口閘道會自動使用該 Region 所有專案共享的 Public IP Pool 做動態轉址（NAT），讓沒有公網 IP 的內部機器也能對外下載套件或連 API！</li>
+          <li><strong>Intra-network Routing 鐵律：</strong>同一個 VPC Network 內部資源之間的流量永遠原生直通，<strong>無法被自訂路由表覆寫或關閉</strong>。自訂路由表是用來控制對外或跨網段流量（例如把所有出站流量導向自建的 NAT Gateway VM）。</li>
+          <li><strong>Security Groups（虛擬防火牆）：</strong>掛載在網路介面層，精準控制 Inbound（入站，例如只允許公司 IP 連 TCP Port 22 SSH）與 Outbound（出站）規則。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. InfiniBand GPU Cluster 建置鐵律與驗證指令</h4>
+        <ul>
+          <li><strong>建立順序不可逆：</strong>必須先建立 <code>GPU Cluster</code>（指定實體 InfiniBand Fabric），再於建立 8-GPU VM 或 MK8s Node Group 的<strong>當下</strong>指定加入該 Cluster。已存在的獨立 VM 無法事後加入。</li>
+          <li><strong>常用硬體層驗證指令：</strong>
+            <div class="terminal"># 1. 檢查本機所有 InfiniBand 網卡埠狀態（必須為 State: Active, Physical state: LinkUp）
+ibstat
+
+# 2. 檢查 RDMA 裝置清單與連線資訊
+ibv_devinfo
+
+# 3. 驗證跨節點 GPU All-Reduce 實際頻寬（NCCL 基準測試）
+all_reduce_perf -b 8 -e 8G -f 2 -g 8</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  `,
+
+  m1_k8s: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · MANAGED KUBERNETES (MK8S) 實戰架構</span>
+        <h3>從建立叢集到 GPU 調度：Taints、Autoscaler、Upgrades 與 Container Registry</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 連線與認證：<code>nebius mk8s</code> 必考指令</h4>
+        <div class="terminal"># 將叢集認證寫入本機 ~/.kube/config，之後就能使用 kubectl
+nebius mk8s cluster get-credentials --id &lt;cluster-id&gt; --external
+
+# 檢視所有節點與 GPU 資源容量（確認 nvidia.com/gpu 數量）
+kubectl get nodes -o custom-columns="NAME:.metadata.name,GPUS:.status.allocatable.nvidia\\.com/gpu"</div>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. GPU Node Group 四大維運必考機制</h4>
+        <ul>
+          <li><strong>Node Templates &amp; Taints（<code>--template-taints</code>）：</strong>同一 Node Group 內所有節點皆由統一的 Node Template 建立。為了避免系統監控或一般 CPU 微服務誤闖昂貴的 GPU 節點，通常會給 GPU Node Group 加上 Taint（例如 <code>nvidia.com/gpu=present:NoSchedule</code>），只有明確宣告對應 <strong>Toleration</strong> 的 AI Pod 才能被排程上去。</li>
+          <li><strong>Labels &amp; Topology-Aware Scheduling：</strong>搭配 GPU Feature Discovery (GFD) 與 Node Feature Discovery (NFD)，節點會自動貼上 GPU 型號與拓撲標籤，讓排程器（或 Kueue）把多機訓練任務盡量排在同一個 InfiniBand Fabric 內。</li>
+          <li><strong>Cluster Autoscaler：</strong>透過 <code>--autoscaling-min-node-count</code> 與 <code>--autoscaling-max-node-count</code> 設定彈性邊界。當 Pod 因資源不足卡在 Unschedulable 時自動加開新節點，閒置時自動縮容省錢。</li>
+          <li><strong>獨立版本升級（Control Plane vs Node Group）：</strong>Nebius 允許分開管理 Control Plane 與各 Node Group 的 Kubernetes 版本；升級 GPU Node Group 或驅動預設時應搭配計畫維護窗口與 Cordon/Drain。</li>
+          <li><strong>Nebius Container Registry：</strong>儲存私有 AI 訓練與推論映像檔，MK8s 透過專案設定或 Service Account 安全拉取映像，無須將私有模型程式碼暴露到公開 Docker Hub。</li>
+        </ul>
+      </div>
+    </div>
+  `,
+
+  m1_health: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · DAY-2 健康驗證完整檢查清單</span>
+        <h3>看懂 <code>nvidia-smi</code> 每個欄位與多層排錯標準流程</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 如何解讀 <code>nvidia-smi</code> 的 5 個關鍵欄位？</h4>
+        <ul>
+          <li><strong>Driver Version &amp; CUDA Version：</strong>確認驅動已正確載入，且支援你容器內的 CUDA 版本。</li>
+          <li><strong>Temp &amp; Pwr (溫度與功耗)：</strong>正常滿載約 60–80°C；若溫度過高觸發 Thermal Throttling，算力會大幅降頻。</li>
+          <li><strong>Memory-Usage (VRAM)：</strong>若已接近上限（例如 140/141 GB），隨時可能觸發 <code>CUDA Out of Memory</code>。</li>
+          <li><strong>GPU-Util：</strong>代表過去一秒內核心有在算任務的時間比例。若持續偏低（&lt;30%），90% 是儲存 I/O 或網路同步卡住，而不是 GPU 壞了。</li>
+          <li><strong>Volatile Uncorr. ECC：</strong><strong>最關鍵的硬體健康指標！</strong>正常應永遠為 <code>0</code>。只要出現大於 0 的不可修正 ECC 錯誤，代表實體 GPU 顯存已出現硬體故障，應準備隔離並報修。</li>
+        </ul>
+      </div>
+    </div>
+  `
+});
+
+
+/* =========================================================
+   DEEP TEXTBOOK CONTENT: MODULE 2 (DOMAIN 4 · ~25% WEIGHT)
+   ========================================================= */
+window.DEEP_CONTENT = window.DEEP_CONTENT || {};
+
+Object.assign(window.DEEP_CONTENT, {
+  m2_iac: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · NEBIUS CLI &amp; TERRAFORM 實戰手冊</span>
+        <h3>不懂寫程式也能看懂：Nebius CLI Profile 與 Terraform 完整運作解剖</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. <code>nebius</code> CLI 設定與最佳實踐（One Profile Per Project）</h4>
+        <p>Nebius 官方明確建議：<strong>每個 Project 建立一個獨立的 CLI Profile</strong>，避免在操作 Dev 與 Prod 時手誤刪錯環境。</p>
+        <div class="terminal"># 建立綁定特定 Project 的 Profile
+nebius profile create \\
+  --profile prod-eu \\
+  --endpoint api.nebius.cloud \\
+  --federation-endpoint auth.nebius.com \\
+  --parent-id &lt;PROJECT_ID&gt;
+
+# 檢查目前啟用的是哪個 Profile（動手改任何資源前必查！）
+nebius profile current
+
+# 常用全域參數：臨時指定 Profile、輸出 JSON/YAML 或開除錯日誌
+nebius compute instance list -p prod-eu --format json --debug</div>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. Terraform 完整生命週期與核心檔案解剖</h4>
+        <p>Terraform 採用<strong>宣告式（Declarative）</strong>語法：你只需在 <code>.tf</code> 檔寫明「我最終想要什麼狀態」，Terraform 會自己計算達成該狀態需要呼叫哪些 Nebius API。</p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>指令 / 概念</th><th>底層發生什麼事</th><th>考場關鍵注意</th></tr></thead>
+            <tbody>
+              <tr><td><code>terraform init</code></td><td>下載官方 Nebius Terraform Provider 插件並初始化工作目錄</td><td>新專案或換電腦後的第一步</td></tr>
+              <tr><td><code>terraform plan</code></td><td>只讀查詢 Nebius API，比對 <code>.tf</code> 與 <code>.tfstate</code> 並列出增刪改清單</td><td><strong>偵測手動竄改（Drift）與變更前審核的標準第一步</strong></td></tr>
+              <tr><td><code>terraform apply</code></td><td>實際呼叫 Nebius API 建立/修改/刪除雲端資源並更新 State 檔</td><td>套用前必須看清楚 plan 裡有沒有意外的 <code>destroy</code></td></tr>
+              <tr><td><code>terraform destroy</code></td><td>依照 State 檔拆除該專案管理的所有資源</td><td>僅用於拆除整個暫時環境，不可用來修復輕微 Drift</td></tr>
+              <tr><td><code>Remote State + Locking</code></td><td>把 <code>terraform.tfstate</code> 存放在共享的 Object Storage 並加鎖</td><td>團隊多人協作必備，防止兩人同時 <code>apply</code> 寫壞帳本</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `,
+
+  m2_maint: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · PLANNED &amp; UNPLANNED MAINTENANCE</span>
+        <h3>計畫性與非計畫性維護：<code>nebius maintenance</code> 與無痛切換策略</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 計畫性維護（Planned Maintenance）vs 非計畫性維護（Unplanned）</h4>
+        <ul>
+          <li><strong>Planned Maintenance：</strong>Nebius 針對底層宿主機韌體、Hypervisor 或機房維護提前發出通知。你可以透過 <code>nebius maintenance</code>（VM 層為 <code>compute maintenance</code>）查詢即將到來的事件、受影響資源清單，並在允許的窗口內<strong>主動重新排程（Reschedule）</strong>到訓練 Checkpoint 剛存完的空檔。</li>
+          <li><strong>Unplanned Maintenance：</strong>實體硬體突發故障導致主機強制遷移或重啟。此時若你的工作負載沒有定期寫入 <strong>Shared Filesystem / Object Storage Checkpoint</strong>，或把重要資料放在 <strong>Local NVMe</strong>，資料與進度就會受損。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. Kubernetes 節點維護標準 4 指令</h4>
+        <div class="terminal"># 1. 禁止新 Pod 排程到目標節點
+kubectl cordon &lt;node-name&gt;
+
+# 2. 優雅驅逐現有 Pods（忽略 DaemonSet 如系統監控代理）
+kubectl drain &lt;node-name&gt; --ignore-daemonsets --delete-emptydir-data
+
+# 3. 執行維護 / 升級 / 重啟後，驗證節點 Ready 與 GPU 正常
+kubectl describe node &lt;node-name&gt;
+
+# 4. 解除封鎖，恢復接單
+kubectl uncordon &lt;node-name&gt;</div>
+      </div>
+    </div>
+  `,
+
+  m2_health: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · NVIDIA XID 錯誤碼與 DCGM 診斷字典</span>
+        <h3>實戰必考：哪些 Xid 是軟體 Bug？哪些是實體 GPU 壞掉？</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>NVIDIA Xid 錯誤碼速查表（CloudOps 分診核心）</h4>
+        <p>當 Linux 核心日誌（<code>dmesg</code>）或 DCGM 監控出現 <code>NVRM: Xid</code> 時，不要全部盲目報修！先看代碼決定是開發者程式錯，還是實體 GPU 壞了：</p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>Xid 代碼</th><th>意義</th><th>屬於誰的問題？</th><th>標準處置</th></tr></thead>
+            <tbody>
+              <tr><td><code>Xid 31 / 13</code></td><td>GPU Memory Page Fault / Graphics Engine Exception</td><td>多半為<strong>應用程式 / CUDA 程式碼 Bug</strong>（非法記憶體存取）</td><td>先請開發者檢查程式碼與驅動版本，不急著報修硬體</td></tr>
+              <tr><td><code>Xid 48</code></td><td><strong>Double Bit Error (DBE)</strong> 不可修正 ECC 錯誤</td><td><strong>實體 GPU VRAM 硬體故障</strong></td><td>立即 Cordon/Drain 隔離節點，重啟重置 GPU；若再現則替換節點並 Escalate</td></tr>
+              <tr><td><code>Xid 63 / 64</code></td><td>ECC Row Remapping 事件（64 = 修復失敗）</td><td><strong>實體顯存退化</strong></td><td>Xid 64 代表顯存備用區塊已耗盡，必須隔離並報修更換硬體</td></tr>
+              <tr><td><code>Xid 79</code></td><td><strong>GPU has fallen off the bus</strong>（GPU 從 PCIe 匯流排斷線）</td><td><strong>嚴重實體供電/主機板/硬體異常</strong></td><td>立即隔離節點並上報 Nebius Support 處理實體主機</td></tr>
+              <tr><td><code>Xid 94 / 95</code></td><td>Contained / Uncontained ECC Error</td><td>95 會影響整台主機上所有進程</td><td>隔離節點、保存 DCGM 診斷報告並替換節點</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `,
+
+  m2_obs: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · DCGM METRICS 與 OBSERVABILITY 堆疊</span>
+        <h3>看懂專業監控指標：從 DCGM 到 Prometheus / Grafana</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>AI CloudOps 最常看的 6 個 DCGM 關鍵指標</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>DCGM 指標名稱</th><th>監控對象</th><th>異常判讀</th></tr></thead>
+            <tbody>
+              <tr><td><code>DCGM_FI_DEV_GPU_UTIL</code></td><td>GPU 運算核心使用率</td><td>過低（&lt;30%）通常代表 Data Starvation 或通訊等待</td></tr>
+              <tr><td><code>DCGM_FI_DEV_MEM_COPY_UTIL</code></td><td>VRAM 記憶體頻寬使用率</td><td>推論（Decode 階段）常受限於記憶體頻寬而非算力</td></tr>
+              <tr><td><code>DCGM_FI_DEV_FB_USED</code></td><td>已使用 VRAM（Framebuffer）</td><td>逼近 100% 時極易觸發 CUDA OOM</td></tr>
+              <tr><td><code>DCGM_FI_DEV_GPU_TEMP</code></td><td>GPU 溫度（°C）</td><td>過高會觸發降頻（Thermal Throttling）拖慢所有同步節點</td></tr>
+              <tr><td><code>DCGM_FI_DEV_XID_ERRORS</code></td><td>最新 Xid 錯誤碼</td><td>非 0 時立刻對照 Xid 表格決定是否隔離節點</td></tr>
+              <tr><td><code>DCGM_FI_DEV_ECC_DBE_VOL_TOTAL</code></td><td>不可修正雙位元 ECC 錯誤總數</td><td>大於 0 代表硬體顯存受損，須執行 Runbook 隔離</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `
+});
+
+
+/* =========================================================
+   DEEP TEXTBOOK CONTENT: MODULE 3 (DOMAIN 1 · ~20% WEIGHT)
+   ========================================================= */
+window.DEEP_CONTENT = window.DEEP_CONTENT || {};
+
+Object.assign(window.DEEP_CONTENT, {
+  m3_hier: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · TENANT、PROJECT 與 SSO 登入</span>
+        <h3>組織架構、環境隔離與單一登入（SSO / SAML 2.0）</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. Tenant 與 Project 的完整邊界</h4>
+        <ul>
+          <li><strong>Tenant（租戶）：</strong>最頂層組織容器。管理公司帳單（Billing）、稽核日誌（Audit Logs）、身份聯邦（Identity Federation / SSO）與所有 IAM Groups。</li>
+          <li><strong>Project（專案）：</strong>所有雲端資源（VM、Disk、VPC、K8s、Bucket）的實際容器。每個 Project <strong>永久綁定單一 Region</strong>，用於隔離 Dev / Staging / Prod 環境，避免開發測試誤刪正式環境資源。</li>
+          <li><strong>Console 登入方式：</strong>支援 Google、GitHub、Microsoft 帳號，或企業自建的 <strong>SAML 2.0 Single Sign-On (SSO)</strong> 聯邦登入（CLI 指令如 <code>nebius iam federation-user create</code>）。</li>
+        </ul>
+      </div>
+    </div>
+  `,
+
+  m3_iam: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · SERVICE ACCOUNTS、KEYS 與 WORKLOAD IDENTITY FEDERATION</span>
+        <h3>自動化認證的 3 種方式（與最安全、免存長效金鑰的現代做法）</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. Service Account 認證方式全對照（高頻進階考點）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>認證機制</th><th>CLI / 設定方式</th><th>運作原理與適用場景</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Authorized Public Key</strong></td><td><code>nebius iam auth-public-key generate</code></td><td>上傳 <code>public.pem</code> 並可設定過期日，用來簽署請求呼叫 Nebius API / Terraform / SkyPilot</td></tr>
+              <tr><td><strong>Static / Access Keys</strong></td><td><code>nebius iam static-key</code>（Console: Create access key）</td><td>產生 AWS 相容的 Access Key ID + Secret Key，專供外部工具存取 <strong>Object Storage (S3)</strong></td></tr>
+              <tr><td><strong>Federated Credentials (Workload Identity)</strong></td><td>K8s OIDC JWT → <strong>Nebius STS</strong> → 12 小時短效 Token</td><td><strong>最高安全標準！</strong>Kubernetes Pod 拿短效 OIDC JWT 向 Nebius Security Token Service (STS) 換取 12 小時有效的 Service Account Token，<strong>完全不需在叢集裡存放長效靜態金鑰！</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. Access Permit 實戰 CLI 指令</h4>
+        <div class="terminal"># 建立服務帳號並放進群組，再透過 Access Permit 綁定角色與資源
+nebius iam service-account create --name nightly-trainer
+nebius iam group get-by-name --name ml-trainers
+nebius iam access-permit create --group-id &lt;group-id&gt; --resource-id &lt;project-id&gt; --role editor</div>
+      </div>
+    </div>
+  `,
+
+  m3_sec: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · KMS 加密演算法、信封加密與 SECRETSTASH</span>
+        <h3>一次分清楚：KMS vs SecretStash (原 MysteryBox) vs Encryption at Rest</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 三個安全服務的分工（考題極愛混淆！）</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>服務 / 概念</th><th>管什麼東西？</th><th>底層技術與用途</th></tr></thead>
+            <tbody>
+              <tr><td><strong>KMS (Key Management Service)</strong></td><td>管理「加密金鑰本身」（<code>nebius kms</code>）</td><td>支援對稱金鑰（<code>AES-256-GCM</code>）與非對稱金鑰（<code>RSA-4096</code>、<code>ECC</code>），用來做資料加解密、數位簽章與<strong>信封加密（Envelope Encryption）</strong></td></tr>
+              <tr><td><strong>SecretStash (原 MysteryBox)</strong></td><td>安全存放「應用程式機密值」（API Token、DB 密碼、憑證）</td><td>搭配 Kubernetes <strong>External Secrets Operator</strong> 與 Service Account 在執行期動態注入密鑰，避免寫死在 Git 或 Docker Image</td></tr>
+              <tr><td><strong>Encryption at Rest</strong></td><td>硬碟與儲存桶底層自動加密</td><td>防止實體硬碟遭竊取外洩；<strong>與 IAM 互補，絕不能取代 IAM 權限控管</strong>（備註：Local SSD 不由 Nebius 加密！）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="deep-note"><strong>什麼是信封加密（Envelope Encryption）？</strong> 用一把快速產生的「資料金鑰（DEK）」去加密龐大的資料檔，再用 KMS 裡受嚴密保護的「主金鑰（KEK）」把 DEK 加密鎖起來。既兼顧速度又確保主金鑰永遠不離開 KMS！</p>
+      </div>
+    </div>
+  `,
+
+  m3_bill: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · FINOPS 治理與帳單匯出</span>
+        <h3>AI 雲端成本結構與 FinOps 日常檢查清單</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. AI 基礎設施最常見的 4 種隱形燒錢來源</h4>
+        <ul>
+          <li><strong>閒置運行中的 GPU VM：</strong>開著 8x H200 卻沒在跑任務，每小時都在燒大錢 → 開發機下班務必 <strong>Stop</strong>（注意：Stop 會清空 Local NVMe，重要資料需先放 Network SSD 或 Object Storage）。</li>
+          <li><strong>孤兒資源（Orphaned Resources）：</strong>刪除 VM 後忘記刪除獨立的 Network SSD、閒置 Public IP Allocation 或過期的舊 Snapshot。</li>
+          <li><strong>過度規格（Over-provisioning）：</strong>只需要微調或測試小模型卻開了 8x H200 → 定期檢視 Metrics 並 <strong>Right-size</strong> 成 L40S 或單卡 Preset。</li>
+          <li><strong>缺乏 Object Storage Lifecycle Policies：</strong>把數十 TB 歷史 Checkpoint 永遠留在昂貴的高頻讀取層級，未設定自動轉冷存或過期清理。</li>
+        </ul>
+      </div>
+    </div>
+  `
+});
+
+
+/* =========================================================
+   DEEP TEXTBOOK CONTENT: MODULE 4 (DOMAIN 3 · ~20% WEIGHT)
+   ========================================================= */
+window.DEEP_CONTENT = window.DEEP_CONTENT || {};
+
+Object.assign(window.DEEP_CONTENT, {
+  m4_orch: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · 分散式訓練平行策略（3D PARALLELISM）</span>
+        <h3>零基礎秒懂：Data Parallel、Tensor Parallel 與 Pipeline Parallel</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>為什麼訓練模型要同時懂 NVLink 和 InfiniBand？因為三種切分法吃的網路完全不同！</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>平行策略</th><th>白話做法</th><th>通訊需求與硬體對應</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Data Parallelism (DP / FSDP / ZeRO)</strong></td><td>每張 GPU 放一份模型（或分片），各自看不同的訓練資料，每步結束做 <code>All-Reduce</code> 同步梯度</td><td>跨節點大量同步梯度 → 極度依賴 <strong>InfiniBand RDMA</strong></td></tr>
+              <tr><td><strong>Tensor Parallelism (TP)</strong></td><td>把單一一層超大矩陣橫向切開，分給同一台機器的 8 張 GPU 同時算每一層</td><td>每層運算都要極速交換中間結果 → 必須限制在<strong>單機 8 卡 NVLink 內</strong>，跨機跑會卡死！</td></tr>
+              <tr><td><strong>Pipeline Parallelism (PP)</strong></td><td>把 80 層神經網路像工廠流水線切段（Node 1 算 1–20 層，交給 Node 2 算 21–40 層）</td><td>只需在節點交界傳送單一啟動值（Activation），跨節點頻寬需求較 TP 低</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `,
+
+  m4_sop: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · SLURM / SOPERATOR 實戰指令與腳本解剖</span>
+        <h3>不懂寫程式也看得懂的 <code>#SBATCH</code> 腳本與 <code>sinfo / squeue</code> 狀態碼</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. 一份標準多機訓練 <code>sbatch</code> 腳本長什麼樣？</h4>
+        <div class="terminal">#!/bin/bash
+#SBATCH --job-name=llama-70b-pretrain   # 任務名稱
+#SBATCH --nodes=4                       # 申請 4 台獨立 GPU 伺服器
+#SBATCH --ntasks-per-node=8             # 每台啟動 8 個進程（對應 8 張 GPU）
+#SBATCH --gpus-per-node=8               # 每台申請 8 張 NVIDIA GPU
+#SBATCH --time=24:00:00                 # 最長執行時間
+#SBATCH --output=logs/%x-%j.out         # 標準輸出日誌存放路徑
+
+srun torchrun --nnodes=4 --nproc_per_node=8 train.py</div>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. 考場必懂 Slurm 狀態碼速查</h4>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>指令與狀態碼</th><th>意義</th><th>CloudOps 第一步排查動作</th></tr></thead>
+            <tbody>
+              <tr><td><code>squeue</code> → <code>PD (Resources)</code></td><td>任務正在排隊等待空閒節點</td><td>正常排隊，用 <code>sinfo</code> 確認其他任務何時釋放 GPU</td></tr>
+              <tr><td><code>squeue</code> → <code>PD (ReqNodeNotAvail)</code></td><td>要求的節點處於 down/drain/reserved</td><td>用 <code>sinfo -R</code> 查看節點被 Drain 的原因（如 <code>[node_problem]</code>）</td></tr>
+              <tr><td><code>sinfo</code> → <code>drain / drng</code></td><td>節點正在排空或已被隔離</td><td>檢查 Soperator 健康檢查日誌（DCGM / NCCL / <code>vectorAdd</code> / <code>deviceQuery</code>）</td></tr>
+              <tr><td><code>scontrol show node &lt;name&gt;</code></td><td>查看該節點的詳細狀態與 Drain Reason</td><td>確認是暫時性問題還是硬體故障（<code>[hardware_problem]</code>）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `,
+
+  m4_pipe: `
+    <div class="deep-section">
+      <div class="deep-head">
+        <span class="deep-badge">TEXTBOOK DEEP DIVE · LLM INFERENCE (vLLM) 與推論核心指標</span>
+        <h3>訓練完模型怎麼上線？一次搞懂 Prefill、Decode、KV Cache、TTFT 與 TPOT</h3>
+      </div>
+
+      <div class="deep-block">
+        <h4>1. LLM 推論的兩個階段（物理瓶頸完全不同！）</h4>
+        <ul>
+          <li><strong>Prefill（預填充階段）：</strong>一次把使用者的整個 Prompt（例如 4,000 字）並行算完並產生第一個字。這是<strong>算力密集型（Compute-bound）</strong>，決定了 <strong>TTFT（Time To First Token，首字延遲）</strong>。</li>
+          <li><strong>Decode（解碼生成階段）：</strong>一個字接一個字吐出回答，每生一個字都要把整個模型權重和 <strong>KV Cache（注意力快取）</strong>從 VRAM 讀出來。這是<strong>記憶體頻寬密集型（Memory-bandwidth-bound）</strong>，決定了 <strong>TPOT（Time Per Output Token）與 Tokens/sec</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="deep-block">
+        <h4>2. 為什麼 Nebius 推論端點愛用 vLLM？</h4>
+        <ul>
+          <li><strong>PagedAttention：</strong>像作業系統管理記憶體分頁一樣管理 KV Cache，消除 VRAM 碎片浪費，讓同一張 GPU 同時服務更多併發使用者。</li>
+          <li><strong>Continuous Batching（連續批次處理）：</strong>不用等整個 Batch 裡最長那句話寫完才接新請求，只要有人回答完畢立刻補進新請求，大幅拉高 GPU 吞吐量。</li>
+          <li><strong>Nebius Inference Observability 必看指標：</strong>TTFT、End-to-End Latency、Output Speed (tokens/sec)、Request Throughput 與 <strong>KV-Cache Hit Rate</strong>（命中率越高，重複前綴的 System Prompt 就不用重算，TTFT 大幅下降）。</li>
+        </ul>
+      </div>
+    </div>
+  `
+});
+
+
+/* =========================================================
+   EXTRA DEEP SCENARIO DRILLS (+10 HARD QUESTIONS -> 67 TOTAL)
+   ========================================================= */
+ALL_QUIZZES.m1.push(
+  {
+    id: "q_m1_9",
+    tag: "DOMAIN 2 · DISK REDUNDANCY",
+    q: "You need ultra-high IOPS network block storage for a critical clustered backend where data MUST survive a physical drive failure without loss. Which Nebius disk type should you provision?",
+    opts: [
+      "network-ssd-nonreplicated",
+      "network-ssd-io-m3 (mirrors data across 3 physical drives with high IOPS)",
+      "local (Local NVMe SSD)",
+      "VPC public IP pool"
+    ],
+    ans: 1,
+    exp: "`network-ssd-nonreplicated` 沒有任何冗餘，實體硬碟損壞資料即遺失；`local` 無法跨主機存活且無冗餘；唯有 `network-ssd-io-m3` 兼具極致 IOPS 與 3 副本鏡像高可靠（M3 = Mirrors 3）。"
+  },
+  {
+    id: "q_m1_10",
+    tag: "DOMAIN 2 · VPC EGRESS & ROUTING",
+    q: "A GPU VM in a Nebius VPC subnet has a private IPv4 address but NO public IP allocation attached. It tries to download Python packages from the public internet. What happens by default?",
+    opts: [
+      "Outbound internet access is completely blocked unless you assign a static public IP.",
+      "Traffic to 0.0.0.0/0 is routed through the default egress gateway, which dynamically translates the source IP using a shared regional public IP pool.",
+      "The VM automatically switches to InfiniBand to reach the internet.",
+      "The VM reboots into recovery mode."
+    ],
+    ans: 1,
+    exp: "Nebius VPC 預設出口閘道（`0.0.0.0/0`）對沒有公網 IP 的 VM 會自動使用該 Region 共享的 Public IP Pool 做動態 NAT，因此無公網 IP 的內部機器預設依然可以安全對外連線下載套件。"
+  },
+  {
+    id: "q_m1_11",
+    tag: "DOMAIN 2 · K8S TAINTS & TOLERATIONS",
+    q: "In Nebius Managed Kubernetes, non-GPU utility pods (such as small web dashboards) are landing on your expensive 8x H200 GPU node group and blocking training jobs. How do you prevent this?",
+    opts: [
+      "Delete all non-GPU deployments from the cluster.",
+      "Configure Kubernetes Taints (--template-taints) on the GPU node group so only AI pods with matching Tolerations can schedule onto those nodes.",
+      "Disable the NVIDIA GPU Operator.",
+      "Remove the VPC routing table from the GPU subnet."
+    ],
+    ans: 1,
+    exp: "Kubernetes 的 **Taints & Tolerations** 是隔離昂貴 GPU 節點的標準做法：在 GPU Node Group 加上 `--template-taints`，就能把一般 CPU 雜務 Pod 全部擋在門外，只放行帶有對應 Toleration 的 AI Pod。"
+  }
+);
+
+ALL_QUIZZES.m2.push(
+  {
+    id: "q_m2_8",
+    tag: "DOMAIN 4 · XID TRIAGE",
+    q: "A GPU node's kernel logs report 'NVRM: Xid 79: GPU has fallen off the bus' (or repeated Xid 48 uncorrectable double-bit ECC errors). Contrast this with a one-off 'Xid 31' memory page fault from a new PyTorch script. How should CloudOps respond to Xid 79 / Xid 48?",
+    opts: [
+      "Ask the ML researcher to lower the batch size and keep using the node.",
+      "Treat Xid 79 / Xid 48 as physical hardware faults: immediately cordon and drain the node, collect DCGM/dmesg diagnostics, replace/reboot per runbook, and escalate to Nebius Support.",
+      "Run terraform destroy on the entire project.",
+      "Ignore Xid codes because DCGM only monitors temperature."
+    ],
+    ans: 1,
+    exp: "`Xid 31` 多半是應用程式/CUDA 記憶體存取 Bug；但 `Xid 48`（不可修正 DBE ECC）與 `Xid 79`（GPU 從匯流排斷線）屬於嚴重實體硬體故障，必須立刻 Cordon/Drain 隔離節點、保存診斷並上報 Nebius Support。"
+  },
+  {
+    id: "q_m2_9",
+    tag: "DOMAIN 4 · NEBIUS CLI PROFILES",
+    q: "You manage both 'dev-ai' and 'prod-ai' projects using the nebius CLI. What is the official Nebius best practice to avoid accidentally running destructive commands against production?",
+    opts: [
+      "Reuse a single default profile and manually type project IDs from memory.",
+      "Create one named CLI profile per project (nebius profile create --parent-id <PROJECT_ID>) and verify the active profile with 'nebius profile current' before acting.",
+      "Grant Viewer role to yourself in both projects permanently.",
+      "Store all CLI commands in a public Object Storage bucket."
+    ],
+    ans: 1,
+    exp: "官方最佳實踐：每個 Project 建立一個專屬 CLI Profile（綁定各自的 `--parent-id`），執行變更前先用 `nebius profile current` 確認當前目標專案。"
+  }
+);
+
+ALL_QUIZZES.m3.push(
+  {
+    id: "q_m3_8",
+    tag: "DOMAIN 1 · WORKLOAD IDENTITY FEDERATION",
+    q: "A security audit forbids storing any long-lived service account private keys inside your Managed Kubernetes cluster. How can Pods still authenticate as a Nebius Service Account securely?",
+    opts: [
+      "Hardcode the Owner's SSO password in a ConfigMap.",
+      "Use Federated Credentials (Workload Identity Federation): the Pod exchanges its short-lived Kubernetes OIDC JWT with Nebius STS for a 12-hour service account access token.",
+      "Make all cloud resources public so no token is needed.",
+      "Use Local NVMe disks to store static keys."
+    ],
+    ans: 1,
+    exp: "**Workload Identity Federation（Federated Credentials）** 是最高安全標準：Pod 拿短效 OIDC JWT 向 **Nebius Security Token Service (STS)** 換取 12 小時短效 Service Account Token，完全消除長效靜態金鑰外洩風險。"
+  },
+  {
+    id: "q_m3_9",
+    tag: "DOMAIN 1 · KMS VS SECRETSTASH",
+    q: "Which Nebius service manages cryptographic keys (such as AES-256-GCM or RSA-4096) for data encryption, signing, and envelope encryption, as distinct from storing application API tokens?",
+    opts: [
+      "Nebius Key Management Service (KMS, nebius kms)",
+      "Nebius Shared Filesystem",
+      "Nebius Container Registry",
+      "Nebius Soperator"
+    ],
+    ans: 0,
+    exp: "**KMS（`nebius kms`）** 專門管理底層密碼學金鑰（AES-256-GCM / RSA-4096 / ECC）與信封加密；**SecretStash（原 MysteryBox）** 則負責存放應用程式機密值（API Token、密碼）並在執行期注入。"
+  },
+  {
+    id: "q_m3_10",
+    tag: "DOMAIN 1 · LOCAL SSD LIFECYCLE & ENCRYPTION",
+    q: "A team stores sensitive unencrypted training data on a VM's Local NVMe SSD and then stops the VM overnight to save GPU costs. What two risks did they just hit?",
+    opts: [
+      "None; Local SSD is encrypted by Nebius and persists after a VM stop.",
+      "Local SSDs are NOT encrypted by Nebius, and stopping the VM wipes and sanitizes all data on the Local SSD.",
+      "Stopping the VM automatically moves Local SSD data into Object Storage.",
+      "Local SSDs double the GPU hourly billing rate when stopped."
+    ],
+    ans: 1,
+    exp: "兩個必考細節合體：① Local SSD **不由 Nebius 加密**；② 系統內 OS Reboot 通常保留資料，但雲端 **Stop / Delete / Host Rescheduling 會直接清空銷毀 Local SSD**！"
+  }
+);
+
+ALL_QUIZZES.m4.push(
+  {
+    id: "q_m4_7",
+    tag: "DOMAIN 3 · 3D PARALLELISM HARDWARE",
+    q: "When configuring distributed training for a 70B LLM across four 8-GPU H200 nodes, why is Tensor Parallelism (TP=8) kept strictly inside a single node while Data Parallelism (DP) spans across nodes?",
+    opts: [
+      "Tensor Parallelism requires ultra-high-bandwidth intra-node NVLink communication on every layer, whereas Data Parallelism syncs gradients across nodes over InfiniBand RDMA.",
+      "InfiniBand does not work with Data Parallelism.",
+      "NVLink connects different geographic regions together.",
+      "Tensor Parallelism only runs on CPUs."
+    ],
+    ans: 0,
+    exp: "第一性原理對應硬體：Tensor Parallelism 每一層都要高頻率交換張量切片，必須留在單機 8 卡 **NVLink（900 GB/s）** 內；跨節點則用 Data Parallelism / Pipeline Parallelism 走 **InfiniBand RDMA**。"
+  },
+  {
+    id: "q_m4_8",
+    tag: "DOMAIN 3 · VLLM INFERENCE METRICS",
+    q: "Users of your vLLM-backed LLM inference endpoint complain that responses take 6 seconds before the very first word appears, even though once it starts, words stream very quickly. Which metric degraded, and which stage is the bottleneck?",
+    opts: [
+      "TTFT (Time To First Token) degraded; the compute-bound Prefill stage (or low KV-cache hit rate on long prompts) is the bottleneck.",
+      "Local NVMe disk encryption slowed down SSH.",
+      "Terraform state locking delayed the HTTP response.",
+      "The IAM Viewer role blocked token streaming."
+    ],
+    ans: 0,
+    exp: "首字出現前的等待時間就是 **TTFT（Time To First Token）**，由算力密集的 **Prefill** 階段（以及重複前綴的 KV-Cache Hit Rate）決定；後續吐字速度才是 Decode 階段的 TPOT / tokens per second。"
+  }
+);
+
+
+/* =========================================================
    INIT
    ========================================================= */
 document.querySelectorAll(".nav-item").forEach(btn => {
@@ -4152,4 +5046,5 @@ renderScene();
 </script>
 </body>
 </html>
+
 
