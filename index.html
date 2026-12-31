@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#080b12" />
+<title>Nebius AI CloudOps Engineer (NCO-201) | First-Principles Visual Lab</title>
+<style>
+  :root {
+    --bg: #080b12;
+    --bg-elevated: #0f1420;
+    --bg-card: #131a29;
+    --bg-hover: #1a2336;
+    --border: rgba(148, 179, 214, 0.14);
+    --border-strong: rgba(88, 196, 221, 0.38);
+    --text: #e8eef7;
+    --text-muted: #93a4bd;
+    --text-dim: #64758f;
+    --cyan: #58c4dd;
+    --cyan-soft: rgba(88, 196, 221, 0.14);
+    --gold: #f0c05a;
+    --gold-soft: rgba(240, 192, 90, 0.14);
+    --green: #73d997;
+    --green-soft: rgba(115, 217, 151, 0.14);
+    --red: #ef6b6b;
+    --red-soft: rgba(239, 107, 107, 0.14);
+    --purple: #b18cff;
+    --purple-soft: rgba(177, 140, 255, 0.14);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 276px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 0 8px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    border: 1px solid rgba(88, 196, 221, 0.25);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .progress-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .progress-row strong { color: var(--cyan); font-family: var(--font-mono); }
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.35s ease;
+  }
+
+  .nav-group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 10px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    transition: all 0.16s ease;
+  }
+  .nav-item:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+  .nav-item.active {
+    background: var(--cyan-soft);
+    border-color: var(--border-strong);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .nav-item.locked {
+    opacity: 0.55;
+  }
+  .nav-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-meta { color: var(--cyan); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Main Workspace */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 11, 18, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .chapter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: rgba(88,196,221,0.45); color: var(--text); }
+  .pill-btn.active {
+    background: var(--cyan);
+    color: #061018;
+    border-color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .stage {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 32px 64px;
+  }
+
+  .scene-header {
+    margin-bottom: 20px;
+  }
+  .scene-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .scene-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .scene-subtitle {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    max-width: 780px;
+  }
+
+  /* 3B1B Canvas Card */
+  .canvas-card {
+    background: #06090f;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  .canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { border-color: var(--cyan); }
+  .ctrl-btn.active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    font-weight: 600;
+  }
+  .ctrl-btn.primary {
+    background: var(--cyan);
+    color: #061018;
+    border-color: var(--cyan);
+    font-weight: 600;
+  }
+  .ctrl-btn.primary:hover { filter: brightness(1.08); }
+  .ctrl-btn.danger.active {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .ctrl-btn.gold.active {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .slider-wrap input[type="range"] {
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .mono-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    color: var(--gold);
+  }
+
+  canvas.viz {
+    display: block;
+    width: 100%;
+    aspect-ratio: 880 / 350;
+    height: auto;
+    background: radial-gradient(circle at 50% 0%, rgba(88, 196, 221, 0.05), transparent 65%), #06090f;
+  }
+
+  .canvas-caption {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(15, 20, 32, 0.7);
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Explanation Panels */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .panel h3 {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel p, .panel li {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .panel strong { color: var(--text); }
+
+  .callout {
+    border-left: 3px solid var(--gold);
+    background: var(--gold-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+  }
+  .callout strong { color: var(--gold); }
+  .callout.cyan {
+    border-left-color: var(--cyan);
+    background: var(--cyan-soft);
+  }
+  .callout.cyan strong { color: var(--cyan); }
+  .callout.red {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+  .callout.red strong { color: var(--red); }
+
+  /* Simulated Terminal */
+  .terminal {
+    background: #05070c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    padding: 14px 16px;
+    color: #c9d7ec;
+    overflow-x: auto;
+    white-space: pre;
+    margin-top: 12px;
+  }
+  .t-green { color: var(--green); }
+  .t-cyan { color: var(--cyan); }
+  .t-gold { color: var(--gold); }
+  .t-red { color: var(--red); }
+  .t-dim { color: var(--text-dim); }
+
+  /* Interactive Form / Simulator */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-family: var(--font-mono);
+  }
+  .field select, .field input[type="text"] {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  /* Quiz Cards */
+  .quiz-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .quiz-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .quiz-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .quiz-q {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .opt-btn {
+    text-align: left;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    transition: all 0.15s ease;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: var(--bg-hover);
+  }
+  .opt-btn.correct {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .opt-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .opt-key {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+  .quiz-exp {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: rgba(8, 11, 18, 0.75);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    display: none;
+  }
+  .quiz-exp.show { display: block; }
+  .quiz-exp strong { color: var(--text); }
+
+  /* Footer Nav */
+  .stage-nav {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Runbook Interactive Steps */
+  .runbook-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .rb-step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .rb-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--cyan);
+  }
+
+  .placeholder-box {
+    background: var(--bg-card);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 36px 28px;
+    text-align: center;
+  }
+  .placeholder-box h2 { font-size: 20px; margin-bottom: 10px; }
+  .placeholder-box p { color: var(--text-muted); max-width: 560px; margin: 0 auto 14px; font-size: 14px; }
+
+  .mobile-menu-btn {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 35;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .mobile-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      z-index: 40;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      box-shadow: 12px 0 32px rgba(0,0,0,0.55);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .grid-2, .sim-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 14px; flex-wrap: nowrap; }
+    .chapter-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+    .chapter-pills::-webkit-scrollbar { display: none; }
+    .pill-btn { white-space: nowrap; flex-shrink: 0; }
+    #topbarBadge { display: none; }
+    .stage { padding: 18px 14px 56px; }
+    .scene-title { font-size: 21px; }
+    .canvas-toolbar { padding: 10px 12px; }
+    .opt-btn { padding: 12px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-tag">NCO-201 FIRST-PRINCIPLES LAB</div>
+      <h1>Nebius AI CloudOps</h1>
+      <p>從零底層原理到考場實戰反射</p>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-row">
+        <span>情境題掌握度</span>
+        <strong id="scoreText">0 / 12</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">MVP 已開放模組</div>
+      <div class="nav-list" id="navActive">
+        <button class="nav-item active" data-mod="m0">
+          <span>Module 0: 物理地基</span>
+          <span class="nav-meta">必讀</span>
+        </button>
+        <button class="nav-item" data-mod="m1">
+          <span>Module 1: GPU Clusters</span>
+          <span class="nav-meta">~35%</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">下一批更新模組</div>
+      <div class="nav-list" id="navNext">
+        <button class="nav-item locked" data-mod="m2">
+          <span>Module 2: Automation &amp; Maint</span>
+          <span class="nav-meta">~25%</span>
+        </button>
+        <button class="nav-item locked" data-mod="m3">
+          <span>Module 3: Security &amp; Billing</span>
+          <span class="nav-meta">~20%</span>
+        </button>
+        <button class="nav-item locked" data-mod="m4">
+          <span>Module 4: Training &amp; Inference</span>
+          <span class="nav-meta">~20%</span>
+        </button>
+        <button class="nav-item locked" data-mod="mock">
+          <span>Timed Mock Exam</span>
+          <span class="nav-meta">60m</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      考綱依據：Nebius Official Exam Guide (2026) 與公開文件。<br/>
+      操作提示：每個畫布都可切換開關或拉動滑桿，觀察底層資料流變化。
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn">☰ 模組</button>
+      <div class="chapter-pills" id="chapterPills"></div>
+      <div class="mono-badge" id="topbarBadge">Module 0</div>
+    </header>
+
+    <main class="stage" id="stage"></main>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STATE & NAVIGATION
+   ========================================================= */
+const MODULES = {
+  m0: {
+    badge: "Module 0 · 物理地基",
+    chapters: [
+      { id: "m0_cpu_gpu", label: "0.1 CPU vs GPU" },
+      { id: "m0_mem", label: "0.2 記憶體瓶頸" },
+      { id: "m0_ib", label: "0.3 Ethernet vs InfiniBand" },
+      { id: "m0_layers", label: "0.4 VM / Container / K8s" },
+      { id: "m0_quiz", label: "0.5 英文情境檢核 (4題)" }
+    ]
+  },
+  m1: {
+    badge: "Module 1 · GPU Clusters (~35%)",
+    chapters: [
+      { id: "m1_vm", label: "1.1 GPU VM 與 SSH" },
+      { id: "m1_storage", label: "1.2 四大儲存架構" },
+      { id: "m1_net", label: "1.3 VPC 與 InfiniBand" },
+      { id: "m1_k8s", label: "1.4 Managed K8s + GPU" },
+      { id: "m1_health", label: "1.5 健康驗證與排查" },
+      { id: "m1_quiz", label: "1.6 模擬考題 (8題)" }
+    ]
+  },
+  m2: { badge: "Module 2 · Automation & Maintenance (~25%)", chapters: [{ id: "coming_m2", label: "即將推出" }] },
+  m3: { badge: "Module 3 · Security, Compliance & Billing (~20%)", chapters: [{ id: "coming_m3", label: "即將推出" }] },
+  m4: { badge: "Module 4 · Training & Inference (~20%)", chapters: [{ id: "coming_m4", label: "即將推出" }] },
+  mock: { badge: "Timed Mock Exam · 60 min", chapters: [{ id: "coming_mock", label: "即將推出" }] }
+};
+
+let currentMod = "m0";
+let currentChapterIdx = 0;
+let activeAnimId = null;
+
+// Persisted quiz answers
+const STORAGE_KEY = "nebius_nco201_answers_v1";
+let savedAnswers = {};
+try { savedAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e) {}
+
+function saveAnswers() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAnswers)); } catch(e) {}
+  updateScoreUI();
+}
+
+const ALL_QUIZZES = {
+  m0: [
+    {
+      id: "q_m0_1",
+      tag: "FIRST PRINCIPLES · COMPUTE",
+      q: "Why do large AI training workloads require GPUs instead of high-clock-speed CPUs?",
+      opts: [
+        "CPUs cannot perform floating-point multiplication at all.",
+        "GPUs contain thousands of parallel cores optimized for massive simultaneous matrix operations.",
+        "GPUs have larger local NVMe hard drives attached directly to each core.",
+        "GPUs automatically encrypt training data at rest without IAM."
+      ],
+      ans: 1,
+      exp: "AI 訓練的核心是海量矩陣乘加運算（Matrix Multiplication）。CPU 只有少數超強核心，適合複雜邏輯分支；GPU 擁有數千個平行核心，能同時處理整批矩陣計算，吞吐量高出數十倍。"
+    },
+    {
+      id: "q_m0_2",
+      tag: "FIRST PRINCIPLES · BOTTLENECK",
+      q: "During a training run, your GPU utilization stays at 15% while CPU I/O wait is high. What is the most likely physical cause?",
+      opts: [
+        "The GPU has too much VRAM, slowing down matrix calculations.",
+        "Data starvation: storage or network throughput cannot feed batches into GPU VRAM fast enough.",
+        "The Linux kernel has disabled Kubernetes scheduling.",
+        "The SSH key pair has expired mid-job."
+      ],
+      ans: 1,
+      exp: "這就是「GPU 飢餓（Data Starvation）」。GPU 算力極快，如果底層硬碟或網路讀取資料太慢，昂貴的 GPU 大部分時間都在空等資料進入 VRAM。"
+    },
+    {
+      id: "q_m0_3",
+      tag: "FIRST PRINCIPLES · NETWORKING",
+      q: "Why does multi-node distributed AI training rely on InfiniBand with RDMA rather than standard TCP/IP Ethernet?",
+      opts: [
+        "InfiniBand provides public IPv4 addresses for SSH access.",
+        "RDMA allows GPU memory on one node to transfer gradients directly to another node's memory with ultra-low latency, bypassing CPU/OS overhead.",
+        "Standard Ethernet cannot connect two virtual machines in the same VPC.",
+        "InfiniBand automatically replaces the need for block storage boot disks."
+      ],
+      ans: 1,
+      exp: "多機分散式訓練每一步都要同步梯度（All-Reduce）。普通 Ethernet 封包必須經過作業系統核心與 CPU 搬運，延遲極高；InfiniBand + RDMA 讓網卡直接讀寫記憶體，將通訊延遲壓到微秒級。"
+    },
+    {
+      id: "q_m0_4",
+      tag: "FIRST PRINCIPLES · ABSTRACTIONS",
+      q: "How does a Container fundamentally differ from a Virtual Machine (VM)?",
+      opts: [
+        "A container requires its own dedicated physical server and cannot share a host.",
+        "A container shares the host OS kernel and packages only the application and its dependencies, making it lighter and faster to start than a VM.",
+        "A container has a separate boot disk and full hypervisor layer for every process.",
+        "Containers cannot access GPUs under any circumstances."
+      ],
+      ans: 1,
+      exp: "VM 包含完整的獨立作業系統與開機硬碟（強隔離但較重）；Container 共用宿主機的 Linux Kernel，只打包應用程式與相依套件，因此啟動極快，並由 Kubernetes 統一調度。"
+    }
+  ],
+  m1: [
+    {
+      id: "q_m1_1",
+      tag: "DOMAIN 2 · COMPUTE & QUOTAS",
+      q: "You try to provision an 8x H200 GPU VM in Nebius AI Cloud, but creation fails with an insufficient quota error (or the GPU preset does not appear). What is the most likely root cause?",
+      opts: [
+        "Your SSH public key was generated with the wrong algorithm.",
+        "GPU availability and quotas are scoped per region (and therefore per project); the wrong region/project is selected or needs a quota increase.",
+        "You forgot to attach an Object Storage bucket as the boot disk.",
+        "InfiniBand is disabled on your local laptop."
+      ],
+      ans: 1,
+      exp: "在 Nebius 中，每個 Project 綁定唯一一個 Region，且 GPU 機型可用性與 Quota 都以 Region 為邊界。看到機型消失或 Quota 不足，第一步就是檢查是否選錯 Project/Region，或在該 Region 提交 Quota 提升申請。"
+    },
+    {
+      id: "q_m1_2",
+      tag: "DOMAIN 2 · VM ACCESS",
+      q: "You created a GPU VM via the console, and its status is Running, but you forgot to supply your SSH public key in cloud-init (or tried using 'root' as the cloud-init username). What happens?",
+      opts: [
+        "The VM fails to boot and is automatically deleted after 5 minutes.",
+        "The VM still runs, but you cannot easily SSH into it; also 'root' and 'admin' are reserved usernames that cannot be used in cloud-init.",
+        "Nebius automatically emails you the root password.",
+        "The GPU driver cannot be installed without an SSH key."
+      ],
+      ans: 1,
+      exp: "考題高頻陷阱：SSH 公鑰是在建立 VM 時透過 cloud-init 注入的。忘記填寫時 VM 依然會啟動計費，只是你連不進去；此外 `root` 與 `admin` 為系統保留名稱，不能在 cloud-init 中作為登入帳號。"
+    },
+    {
+      id: "q_m1_3",
+      tag: "DOMAIN 2 · GPU READINESS",
+      q: "You have just SSH'd into a newly provisioned Nebius GPU VM. What is the first command you should run to confirm the GPU is visible and the driver is responding?",
+      opts: [
+        "ssh-keygen -t ed25519",
+        "nvidia-smi",
+        "terraform destroy",
+        "kubectl delete node"
+      ],
+      ans: 1,
+      exp: "`nvidia-smi` 是登入新 GPU VM 後的第一個必做動作。它能立刻確認作業系統看得到 GPU、NVIDIA Driver 正常運作，並顯示 GPU 型號、驅動版本、VRAM 與使用率。"
+    },
+    {
+      id: "q_m1_4",
+      tag: "DOMAIN 2 · STORAGE LIFECYCLE",
+      q: "A training job on VM-A writes intermediate checkpoints that must later be detached and mounted onto VM-B for evaluation. Which Nebius storage type fits best?",
+      opts: [
+        "Local NVMe disk",
+        "Network SSD disk (block storage)",
+        "VPC routing table",
+        "Container ephemeral layer"
+      ],
+      ans: 1,
+      exp: "**Network SSD disk** 是可卸載並重新掛載到另一台 VM 的區塊儲存（Block Storage）。Local NVMe 焊死在單一實體主機上無法搬移，因此需要跨 VM 搬移硬碟時選 Network SSD。"
+    },
+    {
+      id: "q_m1_5",
+      tag: "DOMAIN 2 · SHARED STORAGE",
+      q: "Four GPU VMs running a distributed training job need simultaneous POSIX read/write access to the exact same dataset and checkpoint directory. Which storage option should you choose?",
+      opts: [
+        "Local NVMe on each host",
+        "A single Network SSD disk attached to all four VMs at once",
+        "Shared filesystem",
+        "Boot disk snapshot"
+      ],
+      ans: 2,
+      exp: "當多台 VM 需要**同時**讀寫同一份檔案系統（POSIX），必須使用 **Shared filesystem**。一般 Network SSD 一次只掛載給單一 VM；Local NVMe 則無法跨主機共享。"
+    },
+    {
+      id: "q_m1_6",
+      tag: "DOMAIN 2 · OBJECT STORAGE",
+      q: "You need durable, low-cost storage for raw datasets and final model weights that must persist after training VMs are deleted, with automatic lifecycle transitions over time. What should you use?",
+      opts: [
+        "Local NVMe",
+        "Object Storage (S3-compatible buckets)",
+        "InfiniBand fabric",
+        "VM boot disk"
+      ],
+      ans: 1,
+      exp: "**Object Storage**（相容 AWS S3）具備最高持久性與最低長期成本，資料獨立於 VM 生命週期之外，且支援 Lifecycle policies 自動轉換儲存層級，適合長期存放資料集與模型權重。"
+    },
+    {
+      id: "q_m1_7",
+      tag: "DOMAIN 2 · INFINIBAND CLUSTER",
+      q: "A team already created four standalone 8-GPU VMs and now wants to attach them to an InfiniBand GPU cluster to speed up distributed training. What is the key platform constraint?",
+      opts: [
+        "They just need to assign public IPv4 addresses to each VM.",
+        "Instances can only join an InfiniBand GPU cluster at creation time; they must create the GPU cluster first and provision new VMs/node groups inside it.",
+        "They can enable InfiniBand by running apt-get install infiniband on the running VMs.",
+        "InfiniBand only works with single-GPU VMs."
+      ],
+      ans: 1,
+      exp: "物理拓撲決定了平台規則：InfiniBand 是實體機架間的高速光纖交換網路，因此 VM 或 Kubernetes Node Group **必須在建立當下就指定加入某個 GPU Cluster**，無法在建立完成後事後硬接。"
+    },
+    {
+      id: "q_m1_8",
+      tag: "DOMAIN 2 · KUBERNETES GPU",
+      q: "In Nebius Managed Service for Kubernetes, a newly submitted training Pod stays stuck in 'Pending' state with event '0/4 nodes are available: Insufficient nvidia.com/gpu'. What should you check first?",
+      opts: [
+        "Whether the Object Storage bucket has a lifecycle policy.",
+        "Whether the node group actually has GPUs enabled and the NVIDIA GPU driver / NVIDIA GPU Operator (device plugin) is running and healthy on those nodes.",
+        "Whether the user logged into the console via GitHub instead of Google.",
+        "Whether the VM boot disk is formatted as FAT32."
+      ],
+      ans: 1,
+      exp: "Kubernetes 排程器必須透過 **NVIDIA GPU Operator / Device Plugin** 才能看見節點上的 `nvidia.com/gpu` 資源。若 Pod 卡在 Pending 並報 `Insufficient nvidia.com/gpu`，第一步檢查節點群組是否為 GPU 節點，以及驅動與 GPU Operator 元件是否正常啟動。"
+    }
+  ]
+};
+
+function updateScoreUI() {
+  const allQs = [...ALL_QUIZZES.m0, ...ALL_QUIZZES.m1];
+  let correct = 0;
+  allQs.forEach(q => {
+    if (savedAnswers[q.id] === q.ans) correct++;
+  });
+  document.getElementById("scoreText").textContent = `${correct} / ${allQs.length}`;
+  document.getElementById("progressFill").style.width = `${Math.round((correct / allQs.length) * 100)}%`;
+}
+
+function stopAnimation() {
+  if (activeAnimId) {
+    cancelAnimationFrame(activeAnimId);
+    activeAnimId = null;
+  }
+}
+
+function selectModule(modId, chapterIdx = 0) {
+  currentMod = modId;
+  currentChapterIdx = chapterIdx;
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mod === modId);
+  });
+  closeMobileMenu();
+  renderTopbar();
+  renderScene();
+}
+
+function closeMobileMenu() {
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("sidebarBackdrop");
+  if (sb) sb.classList.remove("open");
+  if (bd) bd.classList.remove("open");
+}
+
+function renderTopbar() {
+  const mod = MODULES[currentMod];
+  document.getElementById("topbarBadge").textContent = mod.badge;
+  const pills = document.getElementById("chapterPills");
+  pills.innerHTML = "";
+  mod.chapters.forEach((ch, idx) => {
+    const b = document.createElement("button");
+    b.className = "pill-btn" + (idx === currentChapterIdx ? " active" : "");
+    b.textContent = ch.label;
+    b.onclick = () => {
+      currentChapterIdx = idx;
+      renderTopbar();
+      renderScene();
+    };
+    pills.appendChild(b);
+  });
+}
+
+function navFooterHTML() {
+  const mod = MODULES[currentMod];
+  const hasPrev = currentChapterIdx > 0;
+  const hasNext = currentChapterIdx < mod.chapters.length - 1;
+  const isEndM0 = currentMod === "m0" && !hasNext;
+  return `
+    <div class="stage-nav">
+      <button class="ctrl-btn" ${hasPrev ? "" : "disabled style='opacity:.4;cursor:default'"} onclick="stepChapter(-1)">← 上一節</button>
+      <span style="font-size:12px;color:var(--text-dim);font-family:var(--font-mono)">${currentChapterIdx + 1} / ${mod.chapters.length}</span>
+      ${hasNext
+        ? `<button class="ctrl-btn primary" onclick="stepChapter(1)">下一節 →</button>`
+        : isEndM0
+          ? `<button class="ctrl-btn primary" onclick="selectModule('m1', 0)">進入 Module 1: GPU Clusters (~35%) →</button>`
+          : `<button class="ctrl-btn" onclick="selectModule('m0', 0)">回到 Module 0 複習</button>`
+      }
+    </div>
+  `;
+}
+
+window.stepChapter = function(delta) {
+  const mod = MODULES[currentMod];
+  const next = currentChapterIdx + delta;
+  if (next >= 0 && next < mod.chapters.length) {
+    currentChapterIdx = next;
+    renderTopbar();
+    renderScene();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};
+
+/* =========================================================
+   CANVAS HELPER (HiDPI crisp rendering)
+   ========================================================= */
+function setupCanvas(id, height = 350) {
+  const canvas = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = 880;
+  canvas.style.aspectRatio = `${w} / ${height}`;
+  canvas.width = w * dpr;
+  canvas.height = height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { canvas, ctx, w, h: height };
+}
+
+function drawGrid(ctx, w, h) {
+  ctx.strokeStyle = "rgba(88, 196, 221, 0.055)";
+  ctx.lineWidth = 1;
+  const step = 32;
+  for (let x = 0; x < w; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let y = 0; y < h; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* =========================================================
+   SCENE RENDERER
+   ========================================================= */
+function renderScene() {
+  stopAnimation();
+  const stage = document.getElementById("stage");
+  const chId = MODULES[currentMod].chapters[currentChapterIdx].id;
+
+  if (chId === "m0_cpu_gpu") renderM0CpuGpu(stage);
+  else if (chId === "m0_mem") renderM0Memory(stage);
+  else if (chId === "m0_ib") renderM0InfiniBand(stage);
+  else if (chId === "m0_layers") renderM0Layers(stage);
+  else if (chId === "m0_quiz") renderQuizScene(stage, "m0", "Module 0 英文情境檢核", "把剛才建立的物理直覺，直接轉換為全英文考題判斷力。");
+  else if (chId === "m1_vm") renderM1Vm(stage);
+  else if (chId === "m1_storage") renderM1Storage(stage);
+  else if (chId === "m1_net") renderM1Net(stage);
+  else if (chId === "m1_k8s") renderM1K8s(stage);
+  else if (chId === "m1_health") renderM1Health(stage);
+  else if (chId === "m1_quiz") renderQuizScene(stage, "m1", "Module 1 模擬考題 (Domain 2 · ~35%)", "這 8 題對應官方 Domain 2 全部核心技能與常見陷阱（Distractors）。建議每題先自己判斷「第一步做什麼 / 哪個服務最合適」，再點選核對。");
+  else renderComingSoon(stage, chId);
+}
+
+/* =========================================================
+   SCENE 0.1: CPU vs GPU
+   ========================================================= */
+function renderM0CpuGpu(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 0 · SCENE 0.1 · FIRST PRINCIPLES</div>
+      <h2 class="scene-title">CPU vs GPU：為什麼現代 AI 非 GPU 不可？</h2>
+      <p class="scene-subtitle">不要背「GPU 比較快」。從第一性原理看，AI 神經網路的本質是同時計算幾百萬個簡單的矩陣乘加運算。按下方按鈕，觀察 4 顆超強大腦與 64 個平行算盤的真實差距。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn primary" id="btnRunRace">▶ 執行矩陣運算比賽</button>
+          <button class="ctrl-btn" id="btnResetRace">重置</button>
+        </div>
+        <div class="slider-wrap">
+          <span>矩陣任務量 (Matrix Ops):</span>
+          <input type="range" id="opsSlider" min="32" max="192" step="32" value="128" />
+          <span class="mono-badge" id="opsVal">128 ops</span>
+        </div>
+      </div>
+      <canvas class="viz" id="cvCpuGpu"></canvas>
+      <div class="canvas-caption">
+        <span id="raceStatus">點擊「執行矩陣運算比賽」，觀察 CPU 串行排隊與 GPU 平行波浪推進的差異。</span>
+        <span class="mono-badge" id="raceRatio">比對待啟動</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3><span style="color:var(--gold)">●</span> CPU：少數超強通才（Latency Optimized）</h3>
+        <p>就像 4 位頂尖數學教授，單題算得極快、能處理複雜的 <code>if / else</code> 邏輯判斷，但面對 10 萬道簡單乘法題，一次只能做 4 題，剩下的全部在門口排隊。</p>
+      </div>
+      <div class="panel">
+        <h3><span style="color:var(--cyan)">●</span> GPU：數千名平行專才（Throughput Optimized）</h3>
+        <p>就像 1,000 名拿著計算機的學生。單人速度不如教授，但一聲令下，所有人同時算出一個格子，瞬間完成整張矩陣。</p>
+      </div>
+    </div>
+
+    <div class="callout cyan">
+      <strong>與 Nebius 考試的直接連結：</strong> 正因為 AI 叢集的核心資產是極度昂貴的 NVIDIA GPU（如 H100、H200、B200），整個 CloudOps 的本質只有一件事：<strong>想盡辦法讓這些 GPU 滿載運轉，不要停機、不要空等資料、不要卡在網路上。</strong>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvCpuGpu", 350);
+  let totalOps = 128;
+  let running = false;
+  let cpuDone = 0;
+  let gpuDone = 0;
+  let cpuTime = 0;
+  let gpuTime = 0;
+  let tick = 0;
+
+  const slider = document.getElementById("opsSlider");
+  const opsVal = document.getElementById("opsVal");
+  const statusEl = document.getElementById("raceStatus");
+  const ratioEl = document.getElementById("raceRatio");
+
+  slider.oninput = () => {
+    totalOps = parseInt(slider.value, 10);
+    opsVal.textContent = `${totalOps} ops`;
+    reset();
+  };
+
+  function reset() {
+    running = false;
+    cpuDone = 0;
+    gpuDone = 0;
+    cpuTime = 0;
+    gpuTime = 0;
+    tick = 0;
+    statusEl.textContent = "準備就緒。點擊「執行矩陣運算比賽」開始模擬。";
+    ratioEl.textContent = "比對待啟動";
+  }
+
+  document.getElementById("btnRunRace").onclick = () => {
+    reset();
+    running = true;
+    statusEl.textContent = "運算進行中：注意左側 CPU 任務隊列嚴重堆積，右側 GPU 以整排波浪平行吞吐。";
+  };
+  document.getElementById("btnResetRace").onclick = reset;
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    tick++;
+
+    if (running) {
+      if (cpuDone < totalOps) {
+        cpuTime++;
+        if (tick % 4 === 0) cpuDone = Math.min(totalOps, cpuDone + 4);
+      }
+      if (gpuDone < totalOps) {
+        gpuTime++;
+        if (tick % 10 === 0) gpuDone = Math.min(totalOps, gpuDone + 32);
+      }
+      if (cpuDone >= totalOps && gpuDone >= totalOps) {
+        running = false;
+        const speedup = (cpuTime / Math.max(1, gpuTime)).toFixed(1);
+        statusEl.textContent = `完成！GPU 雖然單核心較慢，但靠海量平行度以 ${speedup}x 速度完勝矩陣運算。`;
+        ratioEl.textContent = `GPU 加速 ${speedup}x`;
+      }
+    }
+
+    const mid = w / 2;
+    // Divider
+    ctx.strokeStyle = "rgba(148,179,214,0.18)";
+    ctx.beginPath(); ctx.moveTo(mid, 24); ctx.lineTo(mid, h - 24); ctx.stroke();
+
+    // LEFT: CPU (4 Big Cores)
+    ctx.fillStyle = "#f0c05a";
+    ctx.font = "600 14px var(--font-sans)";
+    ctx.fillText("CPU (4 高頻核心 · 串行處理)", 28, 36);
+    ctx.fillStyle = "#93a4bd";
+    ctx.font = "12px Consolas, monospace";
+    ctx.fillText(`Completed: ${cpuDone} / ${totalOps}`, 28, 56);
+
+    const coreW = 72, coreH = 44;
+    for (let i = 0; i < 4; i++) {
+      const cx = 28 + (i % 2) * (coreW + 14);
+      const cy = 78 + Math.floor(i / 2) * (coreH + 12);
+      const busy = running && cpuDone < totalOps;
+      ctx.fillStyle = busy ? "rgba(240, 192, 90, 0.25)" : "rgba(240, 192, 90, 0.08)";
+      ctx.strokeStyle = busy ? "#f0c05a" : "rgba(240, 192, 90, 0.4)";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, cx, cy, coreW, coreH, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f0c05a";
+      ctx.font = "11px Consolas, monospace";
+      ctx.fillText(`Core ${i+1}`, cx + 14, cy + 26);
+    }
+
+    // CPU Progress Grid
+    const cols = 16;
+    const cell = 10, gap = 3;
+    const startX = 28, startY = 205;
+    for (let i = 0; i < totalOps; i++) {
+      const gx = startX + (i % cols) * (cell + gap);
+      const gy = startY + Math.floor(i / cols) * (cell + gap);
+      if (gy > h - 18) break;
+      ctx.fillStyle = i < cpuDone ? "#f0c05a" : "rgba(255,255,255,0.08)";
+      ctx.fillRect(gx, gy, cell, cell);
+    }
+
+    // RIGHT: GPU (32 Parallel Cores Shown)
+    const rx = mid + 28;
+    ctx.fillStyle = "#58c4dd";
+    ctx.font = "600 14px var(--font-sans)";
+    ctx.fillText("GPU (數千平行核心 · 矩陣波浪)", rx, 36);
+    ctx.fillStyle = "#93a4bd";
+    ctx.font = "12px Consolas, monospace";
+    ctx.fillText(`Completed: ${gpuDone} / ${totalOps}`, rx, 56);
+
+    const gCols = 8, gSize = 18, gGap = 6;
+    for (let i = 0; i < 32; i++) {
+      const gx = rx + (i % gCols) * (gSize + gGap);
+      const gy = 76 + Math.floor(i / gCols) * (gSize + gGap);
+      const busy = running && gpuDone < totalOps;
+      ctx.fillStyle = busy ? "rgba(88, 196, 221, 0.45)" : "rgba(88, 196, 221, 0.12)";
+      ctx.strokeStyle = busy ? "#58c4dd" : "rgba(88, 196, 221, 0.35)";
+      ctx.lineWidth = 1;
+      roundRect(ctx, gx, gy, gSize, gSize, 4);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // GPU Progress Grid
+    for (let i = 0; i < totalOps; i++) {
+      const gx = rx + (i % cols) * (cell + gap);
+      const gy = startY + Math.floor(i / cols) * (cell + gap);
+      if (gy > h - 18) break;
+      ctx.fillStyle = i < gpuDone ? "#58c4dd" : "rgba(255,255,255,0.08)";
+      ctx.fillRect(gx, gy, cell, cell);
+    }
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 0.2: MEMORY HIERARCHY & DATA STARVATION
+   ========================================================= */
+function renderM0Memory(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 0 · SCENE 0.2 · DATA PIPELINE</div>
+      <h2 class="scene-title">記憶體階梯與 GPU 飢餓（Data Starvation）</h2>
+      <p class="scene-subtitle">GPU 算力極快，但資料必須從遠端的硬碟一路搬進 GPU 自己的高速記憶體（VRAM / HBM）才能運算。切換下方「儲存速度」，親眼看懂為什麼硬碟慢會讓 GPU 陷入空等。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn danger active" id="btnSlow">慢速儲存 / 頻寬受限</button>
+          <button class="ctrl-btn" id="btnFast">高速 Local NVMe / Shared FS</button>
+        </div>
+        <span class="mono-badge" id="gpuUtilBadge">GPU Utilization: 22% (飢餓中)</span>
+      </div>
+      <canvas class="viz" id="cvMem"></canvas>
+      <div class="canvas-caption">
+        <span id="memCaption">當前狀態：資料管線過窄，右側昂貴的 GPU 核心大多數時間呈現暗灰色（閒置燒錢）。</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>第一性原理：距離決定速度</h3>
+        <ul>
+          <li><strong>Object Storage / Network Disk：</strong>容量最大、最便宜，但要走網路，延遲較高。</li>
+          <li><strong>Local NVMe：</strong>直接插在主機板上，讀取極快，適合當高速快取（Cache）。</li>
+          <li><strong>System RAM → GPU VRAM (HBM)：</strong>距離 GPU 核心最近，每秒數 TB 頻寬，但容量最貴（例如 H200 為 141 GB）。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>CloudOps 排錯直覺</h3>
+        <p>當你在監控儀表板看到 <strong>GPU Utilization 只有 10%–25%</strong>，不要先懷疑 GPU 壞了。第一步要看的是<strong>資料讀取（Storage I/O）或網路頻寬</strong>有沒有卡住，導致 GPU 都在等下一批資料送進來。</p>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvMem", 340);
+  let fastMode = false;
+  const particles = [];
+
+  const btnSlow = document.getElementById("btnSlow");
+  const btnFast = document.getElementById("btnFast");
+  const badge = document.getElementById("gpuUtilBadge");
+  const cap = document.getElementById("memCaption");
+
+  btnSlow.onclick = () => {
+    fastMode = false;
+    btnSlow.classList.add("active");
+    btnFast.classList.remove("active");
+    badge.textContent = "GPU Utilization: 22% (飢餓中)";
+    badge.style.color = "#ef6b6b";
+    cap.textContent = "當前狀態：資料管線過窄，右側昂貴的 GPU 核心大多數時間呈現暗灰色（閒置燒錢）。";
+  };
+  btnFast.onclick = () => {
+    fastMode = true;
+    btnFast.classList.add("active");
+    btnSlow.classList.remove("active");
+    badge.textContent = "GPU Utilization: 96% (滿載運轉)";
+    badge.style.color = "#73d997";
+    cap.textContent = "當前狀態：高速儲存源源不斷餵送 Batch 進入 VRAM，GPU 核心持續亮起滿載運算。";
+  };
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t++;
+
+    const stages = [
+      { label: "Storage\n(Disk / S3)", x: 40, w: 130, color: "#93a4bd" },
+      { label: "System RAM\n(Host CPU)", x: 250, w: 130, color: "#f0c05a" },
+      { label: "GPU VRAM\n(HBM 高速記憶體)", x: 460, w: 145, color: "#58c4dd" },
+      { label: "GPU Cores\n(矩陣算力)", x: 685, w: 140, color: fastMode ? "#73d997" : "#ef6b6b" }
+    ];
+
+    // Pipes
+    for (let i = 0; i < stages.length - 1; i++) {
+      const a = stages[i], b = stages[i+1];
+      ctx.strokeStyle = i === 0 && !fastMode ? "rgba(239,107,107,0.45)" : "rgba(88,196,221,0.28)";
+      ctx.lineWidth = (i === 0 && !fastMode) ? 4 : 14;
+      ctx.beginPath();
+      ctx.moveTo(a.x + a.w, 165);
+      ctx.lineTo(b.x, 165);
+      ctx.stroke();
+    }
+
+    // Spawn packets
+    const spawnInterval = fastMode ? 7 : 34;
+    if (t % spawnInterval === 0) {
+      particles.push({ x: 170, y: 165 + (Math.random() - 0.5) * (fastMode ? 8 : 2), v: fastMode ? 4.4 : 1.6 });
+    }
+
+    let gpuHit = false;
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.x < 250 ? p.v : (fastMode ? 5.2 : 3.4);
+      ctx.fillStyle = p.x > 460 ? "#73d997" : "#58c4dd";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, fastMode ? 5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.x >= 685) {
+        gpuHit = true;
+        particles.splice(i, 1);
+      }
+    }
+
+    // Draw stage boxes
+    stages.forEach((s, idx) => {
+      const activeGlow = idx === 3 && (fastMode || gpuHit);
+      ctx.fillStyle = activeGlow ? "rgba(115,217,151,0.2)" : "rgba(19, 26, 41, 0.92)";
+      ctx.strokeStyle = activeGlow ? "#73d997" : s.color;
+      ctx.lineWidth = activeGlow ? 2.5 : 1.5;
+      roundRect(ctx, s.x, 105, s.w, 120, 12);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "600 13px var(--font-sans)";
+      const lines = s.label.split("\n");
+      lines.forEach((ln, li) => {
+        ctx.fillText(ln, s.x + 14, 152 + li * 20);
+      });
+    });
+
+    // Bottleneck callout on canvas
+    if (!fastMode) {
+      ctx.fillStyle = "#ef6b6b";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText("▲ BOTTLENECK (資料管線過窄)", 145, 255);
+    } else {
+      ctx.fillStyle = "#73d997";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText("✓ 高頻寬管線暢通，GPU 持續滿載", 280, 255);
+    }
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 0.3: ETHERNET vs INFINIBAND (RDMA)
+   ========================================================= */
+function renderM0InfiniBand(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 0 · SCENE 0.3 · MULTI-NODE INTERCONNECT</div>
+      <h2 class="scene-title">單機到多機：為什麼普通乙太網會拖垮分散式訓練？</h2>
+      <p class="scene-subtitle">訓練大模型時，單台機器放不下，必須把工作分給 4 台甚至上百台 GPU 伺服器。每算完一步，所有機器必須交換計算結果（All-Reduce）。切換下方網路模式，觀察資料封包的真實路徑。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn danger active" id="btnEth">Standard Ethernet (TCP/IP 經由 CPU)</button>
+          <button class="ctrl-btn" id="btnIb">InfiniBand + RDMA (GPU 直連 GPU)</button>
+        </div>
+        <span class="mono-badge" id="netLatency">同步延遲：高（CPU 搬運排隊）</span>
+      </div>
+      <canvas class="viz" id="cvIb"></canvas>
+      <div class="canvas-caption">
+        <span id="ibCaption">普通 Ethernet：資料必須從 GPU → 主機 RAM → CPU/作業系統封包 → 網卡 → 對方 CPU → 對方 GPU，層層拷貝造成極大延遲。</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>第一性原理記住這個關鍵字：RDMA（Remote Direct Memory Access）。</strong><br/>
+      InfiniBand 之所以是 AI 叢集標配，是因為它讓節點 A 的 GPU 記憶體直接寫入節點 B 的 GPU 記憶體，完全繞過 CPU 與作業系統干預。在 Nebius 中，這種高速網路稱為 <strong>InfiniBand Fabric</strong>。
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvIb", 350);
+  let ibMode = false;
+  const btnEth = document.getElementById("btnEth");
+  const btnIb = document.getElementById("btnIb");
+  const latBadge = document.getElementById("netLatency");
+  const cap = document.getElementById("ibCaption");
+
+  btnEth.onclick = () => {
+    ibMode = false;
+    btnEth.classList.add("active"); btnIb.classList.remove("active");
+    latBadge.textContent = "同步延遲：高（CPU 搬運排隊）";
+    latBadge.style.color = "#ef6b6b";
+    cap.textContent = "普通 Ethernet：資料必須從 GPU → 主機 RAM → CPU/作業系統封包 → 網卡 → 對方 CPU → 對方 GPU，層層拷貝造成極大延遲。";
+  };
+  btnIb.onclick = () => {
+    ibMode = true;
+    btnIb.classList.add("active"); btnEth.classList.remove("active");
+    latBadge.textContent = "同步延遲：微秒級（RDMA 直達）";
+    latBadge.style.color = "#73d997";
+    cap.textContent = "InfiniBand + RDMA：繞過 CPU 與作業系統，兩台機器的 GPU 透過專用光纖交換器直接對傳梯度，訓練速度提升數倍。";
+  };
+
+  let progress = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    progress = (progress + (ibMode ? 0.022 : 0.007)) % 1;
+
+    // Two Nodes
+    const n1 = { x: 55, y: 45, w: 250, h: 255 };
+    const n2 = { x: w - 305, y: 45, w: 250, h: 255 };
+
+    [n1, n2].forEach((n, idx) => {
+      ctx.fillStyle = "rgba(19,26,41,0.88)";
+      ctx.strokeStyle = "rgba(148,179,214,0.28)";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, n.x, n.y, n.w, n.h, 14);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "600 13px var(--font-sans)";
+      ctx.fillText(`GPU Node ${idx + 1}`, n.x + 16, n.y + 26);
+
+      // CPU / OS box
+      ctx.fillStyle = ibMode ? "rgba(255,255,255,0.03)" : "rgba(240,192,90,0.16)";
+      ctx.strokeStyle = ibMode ? "rgba(255,255,255,0.12)" : "#f0c05a";
+      roundRect(ctx, n.x + 20, n.y + 46, n.w - 40, 62, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ibMode ? "#64758f" : "#f0c05a";
+      ctx.font = "12px Consolas, monospace";
+      ctx.fillText("CPU + OS Kernel (TCP/IP)", n.x + 34, n.y + 82);
+
+      // GPU VRAM box
+      ctx.fillStyle = "rgba(88,196,221,0.16)";
+      ctx.strokeStyle = "#58c4dd";
+      roundRect(ctx, n.x + 20, n.y + 158, n.w - 40, 74, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#58c4dd";
+      ctx.font = "600 12.5px Consolas, monospace";
+      ctx.fillText("8x NVIDIA GPU VRAM", n.x + 36, n.y + 200);
+    });
+
+    // Switch in the middle
+    const sx = w / 2 - 58, sy = ibMode ? 200 : 88;
+    ctx.fillStyle = ibMode ? "rgba(115,217,151,0.18)" : "rgba(239,107,107,0.15)";
+    ctx.strokeStyle = ibMode ? "#73d997" : "#ef6b6b";
+    roundRect(ctx, sx, sy, 116, 48, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ibMode ? "#73d997" : "#ef6b6b";
+    ctx.font = "600 11.5px Consolas, monospace";
+    ctx.fillText(ibMode ? "InfiniBand" : "Ethernet", sx + 22, sy + 22);
+    ctx.fillText(ibMode ? "Fabric" : "Switch", sx + 32, sy + 38);
+
+    // Path waypoints
+    let pts;
+    if (!ibMode) {
+      pts = [
+        { x: n1.x + 125, y: n1.y + 195 },
+        { x: n1.x + 125, y: n1.y + 77 },
+        { x: w / 2, y: 112 },
+        { x: n2.x + 125, y: n2.y + 77 },
+        { x: n2.x + 125, y: n2.y + 195 }
+      ];
+    } else {
+      pts = [
+        { x: n1.x + 230, y: n1.y + 195 },
+        { x: w / 2, y: 224 },
+        { x: n2.x + 20, y: n2.y + 195 }
+      ];
+    }
+
+    // Draw path
+    ctx.strokeStyle = ibMode ? "rgba(115,217,151,0.55)" : "rgba(239,107,107,0.55)";
+    ctx.lineWidth = ibMode ? 4 : 2.5;
+    ctx.setLineDash(ibMode ? [] : [6, 5]);
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Moving packet along segments
+    const segCount = pts.length - 1;
+    const totalP = progress * segCount;
+    const segIdx = Math.min(segCount - 1, Math.floor(totalP));
+    const localT = totalP - segIdx;
+    const px = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * localT;
+    const py = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * localT;
+
+    ctx.fillStyle = ibMode ? "#73d997" : "#f0c05a";
+    ctx.beginPath();
+    ctx.arc(px, py, ibMode ? 8 : 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 0.4: BARE METAL -> VM -> CONTAINER -> KUBERNETES
+   ========================================================= */
+function renderM0Layers(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 0 · SCENE 0.4 · CLOUD ABSTRACTIONS</div>
+      <h2 class="scene-title">拆解雲端四層樓：實體機 → VM → Container → Kubernetes</h2>
+      <p class="scene-subtitle">不懂編程的人最容易把 VM、Docker 容器和 Kubernetes 混為一談。點選下方按鈕逐層疊加，從第一性原理看懂每一層解決了什麼問題。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group" id="layerBtns">
+          <button class="ctrl-btn active" data-lvl="1">1. Bare Metal 實體機</button>
+          <button class="ctrl-btn" data-lvl="2">2. Virtual Machine (VM)</button>
+          <button class="ctrl-btn" data-lvl="3">3. Container 容器</button>
+          <button class="ctrl-btn" data-lvl="4">4. Kubernetes (K8s)</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvLayers"></canvas>
+      <div class="canvas-caption">
+        <span id="layerDesc">第 1 層：資料中心機房裡真實的實體伺服器（CPU、RAM、8 張 NVIDIA GPU、實體網卡）。</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>一句話分清楚這四樣東西</h3>
+        <ul>
+          <li><strong>Bare Metal：</strong>整棟實體大樓（地基與硬體）。</li>
+          <li><strong>VM（虛擬機）：</strong>隔出來的獨立套房，每戶都有自己的水電與作業系統（Ubuntu Linux）及開機硬碟（Boot Disk）。</li>
+          <li><strong>Container（容器）：</strong>標準化貨櫃，共用同一套作業系統核心，把 AI 模型與程式碼打包進去，走到哪都能跑。</li>
+          <li><strong>Kubernetes（K8s）：</strong>全自動調度總管，負責把成百上千個容器（Pod）派到有空 GPU 的節點上，某台機器當機時自動重啟。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>為什麼考試同時考 VM 與 K8s？</h3>
+        <p>在 Nebius AI Cloud 上，你可以直接開單台或多台 <strong>Compute VM</strong> 來做實驗或跑任務；但當企業要長期穩定管理整個 GPU 叢集、同時跑訓練與推論服務時，就會使用 <strong>Managed Service for Kubernetes</strong>。</p>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvLayers", 340);
+  let lvl = 1;
+  const descs = {
+    1: "第 1 層（Bare Metal）：實體伺服器硬體。雲端供應商（Nebius）負責維護實體機房、電力與壞掉的硬體更換。",
+    2: "第 2 層（VM）：透過虛擬化切出獨立的虛擬機，擁有自己的 OS、Boot Disk 與 SSH 入口。Nebius Compute Instance 就是這層。",
+    3: "第 3 層（Container）：在 VM 上直接共用 OS Kernel，把 PyTorch、CUDA 函式庫與模型打包成輕量容器，解決「在我電腦能跑、在你電腦報錯」的問題。",
+    4: "第 4 層（Kubernetes）：自動指揮官（Control Plane）管理多台 GPU Node，自動分配 Pod 到空閒 GPU、掛載儲存、監控健康並自動修復。"
+  };
+
+  document.querySelectorAll("#layerBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      lvl = parseInt(b.dataset.lvl, 10);
+      document.querySelectorAll("#layerBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.getElementById("layerDesc").textContent = descs[lvl];
+    };
+  });
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t += 0.03;
+
+    const bx = 90, bw = w - 180;
+
+    // Layer 1: Bare Metal
+    ctx.fillStyle = "rgba(148,179,214,0.12)";
+    ctx.strokeStyle = "#93a4bd";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, bx, 265, bw, 50, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8eef7";
+    ctx.font = "600 13px Consolas, monospace";
+    ctx.fillText("L1 · BARE METAL HARDWARE (Physical CPU / 8x GPU / InfiniBand NIC)", bx + 18, 295);
+
+    // Layer 2: VMs
+    if (lvl >= 2) {
+      const vmW = (bw - 20) / 2;
+      for (let i = 0; i < 2; i++) {
+        const vx = bx + i * (vmW + 20);
+        ctx.fillStyle = "rgba(240,192,90,0.14)";
+        ctx.strokeStyle = "#f0c05a";
+        roundRect(ctx, vx, 192, vmW, 60, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f0c05a";
+        ctx.font = "600 12.5px Consolas, monospace";
+        ctx.fillText(`L2 · GPU VM ${i + 1} (Linux OS + Boot Disk)`, vx + 14, 226);
+      }
+    }
+
+    // Layer 3: Containers / Pods
+    if (lvl >= 3) {
+      const cW = (bw - 45) / 4;
+      for (let i = 0; i < 4; i++) {
+        const cx = bx + i * (cW + 15);
+        ctx.fillStyle = "rgba(88,196,221,0.16)";
+        ctx.strokeStyle = "#58c4dd";
+        roundRect(ctx, cx, 118, cW, 58, 9);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#58c4dd";
+        ctx.font = "600 12px Consolas, monospace";
+        ctx.fillText(`L3 · Pod ${i + 1}`, cx + 14, 144);
+        ctx.fillStyle = "#93a4bd";
+        ctx.font = "11px Consolas, monospace";
+        ctx.fillText("PyTorch + CUDA", cx + 14, 162);
+      }
+    }
+
+    // Layer 4: Kubernetes Control Plane
+    if (lvl >= 4) {
+      const pulse = 0.75 + 0.25 * Math.sin(t * 2);
+      ctx.fillStyle = `rgba(115,217,151,${0.12 + 0.08 * pulse})`;
+      ctx.strokeStyle = "#73d997";
+      ctx.lineWidth = 2;
+      roundRect(ctx, bx, 36, bw, 56, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#73d997";
+      ctx.font = "600 13.5px Consolas, monospace";
+      ctx.fillText("L4 · KUBERNETES CONTROL PLANE (Scheduler · Auto-Heal · GPU Operator)", bx + 18, 69);
+
+      // Control arrows
+      ctx.strokeStyle = "rgba(115,217,151,0.5)";
+      ctx.setLineDash([4, 4]);
+      const cW = (bw - 45) / 4;
+      for (let i = 0; i < 4; i++) {
+        const cx = bx + i * (cW + 15) + cW / 2;
+        ctx.beginPath(); ctx.moveTo(cx, 92); ctx.lineTo(cx, 118); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 1.1: GPU VM PROVISIONING, SSH & QUOTAS
+   ========================================================= */
+function renderM1Vm(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 1 · DOMAIN 2 (~35%) · SCENE 1.1</div>
+      <h2 class="scene-title">開通一台 Nebius GPU VM：三個必考陷阱與第一個指令</h2>
+      <p class="scene-subtitle">在 Nebius 建立 GPU 虛擬機看似簡單，但考試常把「選錯 Region/Quota」、「忘記 SSH Key」、「用了保留帳號」包裝成故障排查題。直接動手操作下方模擬器，親身觸發這些陷阱。</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel">
+        <h3>Nebius Compute VM 建立模擬器</h3>
+        <div class="field">
+          <label>1. Project / Region (決定 GPU 可用性與 Quota)</label>
+          <select id="vmRegion">
+            <option value="eu-north1">eu-north1 (已配額 8x H200)</option>
+            <option value="us-central1">us-central1 (Quota = 0 / 無此機型)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>2. cloud-init SSH Username</label>
+          <input type="text" id="vmUser" value="cloudops" />
+        </div>
+        <div class="toggle-row">
+          <span>3. 在 cloud-init 填入 SSH Public Key</span>
+          <input type="checkbox" id="vmSshKey" checked />
+        </div>
+        <div class="control-group" style="margin-top:12px">
+          <button class="ctrl-btn primary" id="btnProvision">建立並連線測試</button>
+          <button class="ctrl-btn" id="btnTryRoot">試試用 root</button>
+          <button class="ctrl-btn" id="btnNoKey">試試忘記 Key</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>平台反應與終端機輸出</h3>
+        <div id="vmResultStatus" class="callout cyan" style="margin-bottom:10px">
+          點擊「建立並連線測試」觀察 Nebius 的真實行為。
+        </div>
+        <div class="terminal" id="vmTerminal"><span class="t-dim"># 等待操作...</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>SSH 金鑰的第一性原理</h3>
+        <p>使用 <code>ssh-keygen</code> 會產生一對鑰匙：<strong>Public Key（鎖頭）</strong>在建立 VM 時透過 <code>cloud-init</code> 裝進雲端主機；<strong>Private Key（鑰匙）</strong>永遠留在你的本機電腦。忘記裝鎖頭時，VM 照常開機計費，但你無法輕鬆登入。</p>
+      </div>
+      <div class="panel">
+        <h3>考場必背三個事實</h3>
+        <ul>
+          <li><strong>Quotas 是 Per-Region：</strong>建機失敗報 Quota 不足，先檢查 Region，再申請提高該 Region 配額。</li>
+          <li><strong>保留帳號：</strong><code>root</code> 與 <code>admin</code> 不能用於 cloud-init SSH 帳號。</li>
+          <li><strong>登入後第一個指令：</strong>執行 <code>nvidia-smi</code> 確認 GPU 可見且驅動正常。</li>
+        </ul>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const regionEl = document.getElementById("vmRegion");
+  const userEl = document.getElementById("vmUser");
+  const keyEl = document.getElementById("vmSshKey");
+  const statusBox = document.getElementById("vmResultStatus");
+  const term = document.getElementById("vmTerminal");
+
+  function runSim() {
+    const reg = regionEl.value;
+    const usr = userEl.value.trim().toLowerCase();
+    const hasKey = keyEl.checked;
+
+    if (reg === "us-central1") {
+      statusBox.className = "callout red";
+      statusBox.innerHTML = "<strong>建立失敗 (Quota / Region Error)：</strong> 所選 Region 沒有足夠配額或無該 GPU 機型。請切換到正確的 Project/Region 或提交 Quota Increase Request。";
+      term.innerHTML = `<span class="t-red">ERROR: ResourceExhausted: Insufficient GPU quota in region us-central1.</span>\n<span class="t-dim"># 排查重點：Project 與 Region 一對一綁定，且配額按 Region 計算。</span>`;
+      return;
+    }
+
+    if (usr === "root" || usr === "admin" || usr === "") {
+      statusBox.className = "callout red";
+      statusBox.innerHTML = `<strong>驗證錯誤 (Reserved Username)：</strong> <code>${usr || "(empty)"}</code> 是保留帳號，Nebius cloud-init 禁止使用 <code>root</code> 或 <code>admin</code>，請改用一般使用者名稱。`;
+      term.innerHTML = `<span class="t-red">ERROR: InvalidArgument: Username '${usr}' is reserved and cannot be used in cloud-init.</span>`;
+      return;
+    }
+
+    if (!hasKey) {
+      statusBox.className = "callout";
+      statusBox.innerHTML = "<strong>陷阱觸發！VM 狀態為 RUNNING，但你連不進去：</strong> 忘記在 cloud-init 填寫 SSH Public Key 不會阻止 VM 開機，機器會持續計費，但你的本機無法透過 SSH 登入。";
+      term.innerHTML = `<span class="t-gold">STATUS: VM 'gpu-node-01' is RUNNING (Boot Disk: Network SSD 100GB)</span>\n$ ssh ${usr}@203.0.113.42\n<span class="t-red">${usr}@203.0.113.42: Permission denied (publickey).</span>`;
+      return;
+    }
+
+    statusBox.className = "callout cyan";
+    statusBox.innerHTML = "<strong>成功連線！</strong> 登入新 GPU VM 後的第一步：立刻執行 <code>nvidia-smi</code> 驗證 GPU 與驅動狀態。";
+    term.innerHTML = `<span class="t-green">$ ssh ${usr}@203.0.113.42</span>\n<span class="t-cyan">${usr}@gpu-node-01:~$ nvidia-smi</span>\n+-----------------------------------------------------------------------------+\n| NVIDIA-SMI 550.90.07    Driver Version: 550.90.07    CUDA Version: 12.4     |\n|-------------------------------+----------------------+----------------------+\n| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |\n|   0  NVIDIA H200         On   | 00000000:08:00.0 Off |                    0 |\n|   Memory-Usage: 0MiB / 143771MiB    |    GPU-Util:  0%   |   Temp: 32C      |\n+-----------------------------------------------------------------------------+`;
+  }
+
+  document.getElementById("btnProvision").onclick = runSim;
+  document.getElementById("btnTryRoot").onclick = () => { regionEl.value = "eu-north1"; userEl.value = "root"; keyEl.checked = true; runSim(); };
+  document.getElementById("btnNoKey").onclick = () => { regionEl.value = "eu-north1"; userEl.value = "cloudops"; keyEl.checked = false; runSim(); };
+}
+
+/* =========================================================
+   SCENE 1.2: 4 STORAGE TYPES INTERACTIVE VISUALIZER
+   ========================================================= */
+function renderM1Storage(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 1 · DOMAIN 2 (~35%) · SCENE 1.2</div>
+      <h2 class="scene-title">Nebius 四大儲存架構：一張圖搞定所有儲存選擇題</h2>
+      <p class="scene-subtitle">Domain 2 的儲存題本質上都在考「物理位置決定能力」。點選下方四種儲存類型，並按下「刪除 VM-A」測試資料是否存活、能否搬移或同時共享。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group" id="stBtns">
+          <button class="ctrl-btn active" data-st="nvme">1. Local NVMe</button>
+          <button class="ctrl-btn" data-st="ssd">2. Network SSD Disk</button>
+          <button class="ctrl-btn" data-st="shared">3. Shared Filesystem</button>
+          <button class="ctrl-btn" data-st="obj">4. Object Storage (S3)</button>
+        </div>
+        <div class="control-group">
+          <button class="ctrl-btn danger" id="btnKillVm">模擬：刪除 VM-A</button>
+        </div>
+      </div>
+      <canvas class="viz" id="cvStorage"></canvas>
+      <div class="canvas-caption">
+        <span id="stCaption">Local NVMe：直接插在單一實體主機上。速度最快，但無法搬到 VM-B，且隨主機釋放而消失（適合暫存與快取）。</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>考場 1 秒對應表（記住這 4 句話就能秒殺儲存題）</h3>
+      <ul>
+        <li><strong>Local NVMe：</strong>極速、焊死單機、暫時性 → <em>Temporary scratch data / high-speed cache</em>。</li>
+        <li><strong>Network SSD Disk：</strong>區塊儲存（所有 VM 的 Boot Disk 都是它）、可卸載並搬移給另一台 VM → <em>Move checkpoints from VM-A to VM-B</em>。</li>
+        <li><strong>Shared Filesystem：</strong>POSIX 檔案系統，多台 VM **同時**讀寫同一份目錄 → <em>Concurrent multi-VM distributed training</em>。</li>
+        <li><strong>Object Storage：</strong>S3 相容 Bucket，最便宜、跨服務共享、支援 Lifecycle Policies、VM 刪掉資料仍在 → <em>Long-term datasets, model weights, artifacts</em>。</li>
+      </ul>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvStorage", 340);
+  let mode = "nvme";
+  let vmADead = false;
+
+  const caps = {
+    nvme: "Local NVMe：物理固定在單一宿主機上。極致效能，但不可跨機搬移，刪除 VM 後資料遺失（適合暫存/快取）。",
+    ssd: "Network SSD Disk：獨立於實體機的網路區塊硬碟（Boot Disk 必用）。可從 VM-A 卸載並掛載到 VM-B，刪除 VM 後硬碟可保留。",
+    shared: "Shared Filesystem：POSIX 共享檔案系統。VM-A 與 VM-B 可同時讀寫相同檔案，專為多機分散式訓練設計。",
+    obj: "Object Storage (S3)：透過網路存取的 Bucket 物件儲存。最省錢、高持久性、支援生命週期轉冷存，VM 銷毀後資料永久保留。"
+  };
+
+  document.querySelectorAll("#stBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      mode = b.dataset.st;
+      vmADead = false;
+      document.getElementById("btnKillVm").classList.remove("active");
+      document.getElementById("btnKillVm").textContent = "模擬：刪除 VM-A";
+      document.querySelectorAll("#stBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.getElementById("stCaption").textContent = caps[mode];
+    };
+  });
+
+  document.getElementById("btnKillVm").onclick = () => {
+    vmADead = !vmADead;
+    const btn = document.getElementById("btnKillVm");
+    btn.classList.toggle("active", vmADead);
+    btn.textContent = vmADead ? "恢復 VM-A" : "模擬：刪除 VM-A";
+  };
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t += 0.04;
+
+    // VM-A & VM-B
+    const vma = { x: 70, y: 40, w: 220, h: 105 };
+    const vmb = { x: w - 290, y: 40, w: 220, h: 105 };
+
+    // Draw VM-A
+    ctx.fillStyle = vmADead ? "rgba(239,107,107,0.1)" : "rgba(19,26,41,0.9)";
+    ctx.strokeStyle = vmADead ? "#ef6b6b" : "#58c4dd";
+    ctx.lineWidth = 1.6;
+    roundRect(ctx, vma.x, vma.y, vma.w, vma.h, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = vmADead ? "#ef6b6b" : "#e8eef7";
+    ctx.font = "600 13.5px Consolas, monospace";
+    ctx.fillText(vmADead ? "VM-A [DELETED]" : "VM-A (GPU Node 1)", vma.x + 18, vma.y + 34);
+
+    // Draw VM-B
+    ctx.fillStyle = "rgba(19,26,41,0.9)";
+    ctx.strokeStyle = "#58c4dd";
+    roundRect(ctx, vmb.x, vmb.y, vmb.w, vmb.h, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8eef7";
+    ctx.fillText("VM-B (GPU Node 2)", vmb.x + 18, vmb.y + 34);
+
+    // Storage Visuals by Mode
+    if (mode === "nvme") {
+      // Bolted inside VM-A
+      ctx.fillStyle = vmADead ? "rgba(239,107,107,0.22)" : "rgba(240,192,90,0.22)";
+      ctx.strokeStyle = vmADead ? "#ef6b6b" : "#f0c05a";
+      roundRect(ctx, vma.x + 16, vma.y + 52, vma.w - 32, 38, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = vmADead ? "#ef6b6b" : "#f0c05a";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText(vmADead ? "Local NVMe (資料已消失!)" : "Local NVMe (實體綁定)", vma.x + 26, vma.y + 76);
+
+      ctx.fillStyle = "#93a4bd";
+      ctx.font = "13px var(--font-sans)";
+      ctx.fillText("不可卸載、不可掛給 VM-B，換取最低延遲與最高 IOPS。", 70, 235);
+    } else if (mode === "ssd") {
+      // Detachable disk below; if VM-A deleted, moves to VM-B!
+      const targetX = vmADead ? vmb.x + 25 : vma.x + 25;
+      const diskY = 215;
+      ctx.fillStyle = "rgba(88,196,221,0.2)";
+      ctx.strokeStyle = "#58c4dd";
+      roundRect(ctx, targetX, diskY, 170, 58, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#58c4dd";
+      ctx.font = "600 12px Consolas, monospace";
+      ctx.fillText("Network SSD Disk", targetX + 22, diskY + 26);
+      ctx.fillStyle = "#73d997";
+      ctx.fillText(vmADead ? "✓ 已重新掛載至 VM-B" : "✓ 掛載於 VM-A", targetX + 22, diskY + 46);
+
+      // Connection line
+      ctx.strokeStyle = "#73d997";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(targetX + 85, diskY);
+      ctx.lineTo(targetX + 85, 145);
+      ctx.stroke();
+    } else if (mode === "shared") {
+      const sx = w / 2 - 120, sy = 215;
+      ctx.fillStyle = "rgba(115,217,151,0.18)";
+      ctx.strokeStyle = "#73d997";
+      roundRect(ctx, sx, sy, 240, 62, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#73d997";
+      ctx.font = "600 12.5px Consolas, monospace";
+      ctx.fillText("Shared Filesystem (POSIX)", sx + 22, sy + 28);
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "11.5px Consolas, monospace";
+      ctx.fillText("多機同時讀寫 · 資料獨立存活", sx + 30, sy + 48);
+
+      // Dual links
+      ctx.strokeStyle = vmADead ? "rgba(239,107,107,0.3)" : "#73d997";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(vma.x + 110, 145); ctx.lineTo(sx + 60, sy); ctx.stroke();
+      ctx.strokeStyle = "#73d997";
+      ctx.beginPath(); ctx.moveTo(vmb.x + 110, 145); ctx.lineTo(sx + 180, sy); ctx.stroke();
+    } else if (mode === "obj") {
+      const ox = w / 2 - 135, oy = 210;
+      ctx.fillStyle = "rgba(177,140,255,0.18)";
+      ctx.strokeStyle = "#b18cff";
+      roundRect(ctx, ox, oy, 270, 70, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b18cff";
+      ctx.font = "600 12.5px Consolas, monospace";
+      ctx.fillText("Object Storage (S3 Bucket)", ox + 30, oy + 28);
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "11.5px Consolas, monospace";
+      ctx.fillText("HTTP/S3 API · Lifecycle Policies", ox + 22, oy + 48);
+      ctx.fillStyle = "#73d997";
+      ctx.fillText("✓ VM 刪除後物件 100% 持久保存", ox + 28, oy + 64);
+
+      // Dashed API lines
+      ctx.strokeStyle = "rgba(177,140,255,0.65)";
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2;
+      if (!vmADead) {
+        ctx.beginPath(); ctx.moveTo(vma.x + 110, 145); ctx.lineTo(ox + 70, oy); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(vmb.x + 110, 145); ctx.lineTo(ox + 200, oy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 1.3: VPC NETWORKING & INFINIBAND CLUSTER
+   ========================================================= */
+function renderM1Net(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 1 · DOMAIN 2 (~35%) · SCENE 1.3</div>
+      <h2 class="scene-title">雙平面網路：VPC 乙太網 vs InfiniBand GPU Cluster</h2>
+      <p class="scene-subtitle">新手常誤以為有了 InfiniBand 就不需要 VPC。事實上，每台 GPU 節點同時插著「兩條完全不同的網路線」，各司其職。</p>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-toolbar">
+        <div class="control-group">
+          <button class="ctrl-btn active" id="btnPlaneBoth">雙平面同時顯示</button>
+          <button class="ctrl-btn" id="btnPlaneVpc">只看 VPC 控制/存取平面</button>
+          <button class="ctrl-btn" id="btnPlaneIb">只看 InfiniBand 訓練平面</button>
+        </div>
+        <button class="ctrl-btn danger" id="btnLateJoin">測試：把舊 VM 事後加入 GPU Cluster</button>
+      </div>
+      <canvas class="viz" id="cvNet"></canvas>
+      <div class="canvas-caption">
+        <span id="netCap">上方藍色平面為 VPC（Private IPv4 內部通訊 + 選配 Public IPv4 供外部 SSH）；下方綠色平面為 InfiniBand Fabric（專跑 8-GPU 高速梯度同步）。</span>
+      </div>
+    </div>
+
+    <div class="callout red" id="lateJoinAlert" style="display:none">
+      <strong>平台鐵律（高頻考題）：</strong> 無法將已經建立好的獨立 VM 事後加入 InfiniBand GPU Cluster！必須<strong>先建立 GPU Cluster 資源（指定實體 InfiniBand Fabric）</strong>，再於建立 VM 或 Kubernetes Node Group 的當下指定加入該 Cluster。
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>VPC 預設幫你準備好什麼？</h3>
+        <p>在 Nebius 建立新 Project 時，平台會自動配置預設的 <strong>VPC Network、Private Address Pool、Public Pool 與 Routing Table</strong>。每台 VM 都會從 Subnet 取得 Private IP，外部 SSH 則需選配 Public IPv4。</p>
+      </div>
+      <div class="panel">
+        <h3>InfiniBand GPU Cluster 的適用條件</h3>
+        <p>主要用於大型多機分散式訓練，通常支援 <strong>8-GPU 節點預設機型</strong>（如 H100、H200、B200）。它讓跨節點 GPU 資料流直接繞開一般乙太網，走專用高速交換網路。</p>
+      </div>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const { ctx, w, h } = setupCanvas("cvNet", 330);
+  let plane = "both";
+  document.getElementById("btnPlaneBoth").onclick = (e) => setPlane("both", e.target);
+  document.getElementById("btnPlaneVpc").onclick = (e) => setPlane("vpc", e.target);
+  document.getElementById("btnPlaneIb").onclick = (e) => setPlane("ib", e.target);
+  document.getElementById("btnLateJoin").onclick = () => {
+    const al = document.getElementById("lateJoinAlert");
+    al.style.display = al.style.display === "none" ? "block" : "none";
+  };
+
+  function setPlane(p, btn) {
+    plane = p;
+    ["btnPlaneBoth", "btnPlaneVpc", "btnPlaneIb"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h);
+    t += 0.035;
+
+    // Plane 1: VPC top bar
+    const vpcAlpha = plane === "ib" ? 0.15 : 1;
+    ctx.globalAlpha = vpcAlpha;
+    ctx.fillStyle = "rgba(88,196,221,0.12)";
+    ctx.strokeStyle = "#58c4dd";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, 50, 26, w - 100, 56, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#58c4dd";
+    ctx.font = "600 12.5px Consolas, monospace";
+    ctx.fillText("PLANE 1 · VPC ETHERNET (Subnet · Private IPv4 · Optional Public IPv4 for SSH)", 70, 59);
+    ctx.globalAlpha = 1;
+
+    // 3 GPU Nodes in middle
+    const count = 3;
+    const nw = 180, gap = (w - 100 - count * nw) / 2;
+    for (let i = 0; i < count; i++) {
+      const nx = 50 + i * (nw + gap);
+      const ny = 122;
+      ctx.fillStyle = "rgba(19,26,41,0.92)";
+      ctx.strokeStyle = "rgba(148,179,214,0.35)";
+      roundRect(ctx, nx, ny, nw, 84, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "600 13px Consolas, monospace";
+      ctx.fillText(`8x GPU Node ${i + 1}`, nx + 24, ny + 32);
+      ctx.fillStyle = "#93a4bd";
+      ctx.font = "11px Consolas, monospace";
+      ctx.fillText(`10.0.1.${10 + i}`, nx + 24, ny + 54);
+      ctx.fillStyle = "#73d997";
+      ctx.fillText("IB NIC: Active", nx + 24, ny + 72);
+
+      // Top line to VPC
+      ctx.globalAlpha = vpcAlpha;
+      ctx.strokeStyle = "#58c4dd";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(nx + nw / 2, ny); ctx.lineTo(nx + nw / 2, 82); ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Bottom line to InfiniBand
+      const ibAlpha = plane === "vpc" ? 0.15 : 1;
+      ctx.globalAlpha = ibAlpha;
+      ctx.strokeStyle = "#73d997";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(nx + nw / 2, ny + 84); ctx.lineTo(nx + nw / 2, 248); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Plane 2: InfiniBand bottom bar
+    const ibAlpha = plane === "vpc" ? 0.15 : 1;
+    ctx.globalAlpha = ibAlpha;
+    ctx.fillStyle = "rgba(115,217,151,0.14)";
+    ctx.strokeStyle = "#73d997";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 50, 248, w - 100, 56, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#73d997";
+    ctx.font = "600 12.5px Consolas, monospace";
+    ctx.fillText("PLANE 2 · INFINIBAND FABRIC (RDMA · Ultra-Low Latency All-Reduce)", 70, 281);
+
+    // Animated IB pulse
+    if (plane !== "vpc") {
+      const px = 70 + ((t * 140) % (w - 160));
+      ctx.fillStyle = "#73d997";
+      ctx.beginPath(); ctx.arc(px, 256, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    activeAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* =========================================================
+   SCENE 1.4: MANAGED KUBERNETES + GPU ENABLEMENT
+   ========================================================= */
+function renderM1K8s(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 1 · DOMAIN 2 (~35%) · SCENE 1.4</div>
+      <h2 class="scene-title">Managed Kubernetes GPU 啟用：故障注入實驗室</h2>
+      <p class="scene-subtitle">在 Kubernetes 裡，單純買了 GPU 機器，Pod 還是用不到 GPU！必須靠三個關鍵驅動元件把硬體能力暴露給容器。點選下方開關「故意關掉某個元件」，立刻看見考場會出現的真實故障症狀。</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel">
+        <h3>叢集元件開關（點選模擬故障）</h3>
+        <div class="toggle-row">
+          <span><strong>NVIDIA GPU Operator</strong><br/><small style="color:var(--text-muted)">驅動、Container Toolkit、Device Plugin</small></span>
+          <input type="checkbox" id="k8sGpuOp" checked />
+        </div>
+        <div class="toggle-row">
+          <span><strong>NVIDIA Network Operator</strong><br/><small style="color:var(--text-muted)">InfiniBand / RDMA 驅動管理</small></span>
+          <input type="checkbox" id="k8sNetOp" checked />
+        </div>
+        <div class="toggle-row">
+          <span><strong>Nebius CSI Driver</strong><br/><small style="color:var(--text-muted)">把 Shared Filesystem 掛載成 PVC</small></span>
+          <input type="checkbox" id="k8sCsi" checked />
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>即時叢集症狀 (kubectl 診斷輸出)</h3>
+        <div id="k8sStatus" class="callout cyan" style="margin-bottom:10px"></div>
+        <div class="terminal" id="k8sTerm"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Nebius Managed Kubernetes 的省事設計</h3>
+      <p>Nebius 提供 <strong>AI/ML-Ready Node Images</strong> 與 <strong>Driver Presets</strong>，可預先安裝 NVIDIA GPU 驅動、CUDA 與 InfiniBand 元件，並允許鎖定 Node Image 版本以避免意外升級破壞相容性。若使用自訂管理或進階生命週期管理，則搭配 NVIDIA GPU Operator 與 Network Operator。</p>
+    </div>
+    ${navFooterHTML()}
+  `;
+
+  const gpuOp = document.getElementById("k8sGpuOp");
+  const netOp = document.getElementById("k8sNetOp");
+  const csi = document.getElementById("k8sCsi");
+  const st = document.getElementById("k8sStatus");
+  const term = document.getElementById("k8sTerm");
+
+  function updateK8s() {
+    if (!gpuOp.checked) {
+      st.className = "callout red";
+      st.innerHTML = "<strong>故障症狀：Pod 卡死在 Pending！</strong> 沒有 GPU Operator / Device Plugin，Kubernetes 看不到節點上的 GPU，回報 <code>Insufficient nvidia.com/gpu</code>。";
+      term.innerHTML = `$ kubectl get pods\nNAME             READY   STATUS    RESTARTS\ntrain-worker-0   0/1     <span class="t-red">Pending</span>   0\n\n$ kubectl describe pod train-worker-0\n<span class="t-red">Warning  FailedScheduling  0/4 nodes are available: 4 Insufficient nvidia.com/gpu.</span>`;
+    } else if (!csi.checked) {
+      st.className = "callout red";
+      st.innerHTML = "<strong>故障症狀：Pod 卡在 ContainerCreating！</strong> 缺少 Nebius CSI Driver，Kubernetes 無法將 Nebius Shared Filesystem 掛載為 PersistentVolumeClaim (PVC)。";
+      term.innerHTML = `$ kubectl get pods\nNAME             READY   STATUS              RESTARTS\ntrain-worker-0   0/1     <span class="t-gold">ContainerCreating</span>   0\n\n<span class="t-red">Warning  FailedMount  Unable to attach or mount volumes: CSI driver not found.</span>`;
+    } else if (!netOp.checked) {
+      st.className = "callout";
+      st.innerHTML = "<strong>故障症狀：Pod 有在跑，但多機訓練速度暴跌 10 倍！</strong> 缺少 Network Operator / RDMA 驅動，NCCL 被迫退回慢速乙太網通訊。";
+      term.innerHTML = `$ kubectl logs train-worker-0\n<span class="t-gold">NCCL WARN No InfiniBand/RDMA devices found. Falling back to TCP/IP socket!</span>\nStep 100 | Throughput: <span class="t-red">142 tokens/sec (Expected: 1,450 tokens/sec)</span>`;
+    } else {
+      st.className = "callout cyan";
+      st.innerHTML = "<strong>全部健康：</strong> GPU 資源正常暴露、Shared Filesystem PVC 成功掛載、InfiniBand RDMA 全速運作。";
+      term.innerHTML = `$ kubectl get pods\nNAME             READY   STATUS    RESTARTS\ntrain-worker-0   1/1     <span class="t-green">Running</span>   0\n\n<span class="t-green">✓ nvidia.com/gpu: 8 allocated | ✓ RDMA Active | ✓ Shared PVC Mounted</span>`;
+    }
+  }
+
+  gpuOp.onchange = updateK8s;
+  netOp.onchange = updateK8s;
+  csi.onchange = updateK8s;
+  updateK8s();
+}
+
+/* =========================================================
+   SCENE 1.5: CLUSTER HEALTH & FIRST-MOVE RUNBOOK
+   ========================================================= */
+function renderM1Health(stage) {
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">MODULE 1 · DOMAIN 2 (~35%) · SCENE 1.5</div>
+      <h2 class="scene-title">考場核心武器：「第一步查什麼？」排查決策樹</h2>
+      <p class="scene-subtitle">真實考題很少考死背定義，大多給你一個故障現象，問你「第一步該做什麼」。點選下方四種高頻故障情境，建立標準排查反射。</p>
+    </div>
+
+    <div class="control-group" style="margin-bottom:14px" id="rbBtns">
+      <button class="ctrl-btn active" data-rb="boot">情境 A：剛建好 GPU VM</button>
+      <button class="ctrl-btn" data-rb="ib">情境 B：多機訓練突然變慢</button>
+      <button class="ctrl-btn" data-rb="k8s">情境 C：K8s Pod 卡在 Pending</button>
+      <button class="ctrl-btn" data-rb="hw">情境 D：疑似實體 GPU 硬體故障</button>
+    </div>
+
+    <div class="panel" id="rbContent"></div>
+    ${navFooterHTML()}
+  `;
+
+  const cases = {
+    boot: {
+      title: "情境 A：剛透過 Console / Terraform 建好一台新的 GPU VM",
+      first: "SSH 登入後，第一步執行 <code>nvidia-smi</code>。",
+      steps: [
+        "確認 SSH 已使用 cloud-init 建立的非保留帳號與對應私鑰登入。",
+        "執行 <code>nvidia-smi</code>：驗證 GPU 張數、型號、驅動版本與 CUDA 是否全部正常顯示。",
+        "確認額外掛載的 Network SSD 或 Shared Filesystem 已正確 mount。"
+      ]
+    },
+    ib: {
+      title: "情境 B：4 台 8-GPU 節點跑分散式訓練，GPU 利用率低且同步極慢",
+      first: "先檢查這幾台節點是否在同一個 <strong>InfiniBand GPU Cluster</strong> 內，並確認 RDMA / InfiniBand 介面狀態。",
+      steps: [
+        "確認所有節點在建立時皆已加入同一個 InfiniBand GPU Cluster（不可事後加入）。",
+        "檢查節點上的 InfiniBand 狀態（例如 <code>ibstat</code> / <code>ibv_devinfo</code>）與 NCCL 日誌，確認沒有退回慢速 TCP/IP。",
+        "在 Kubernetes 中，確認 NVIDIA Network Operator 是否健康運作。"
+      ]
+    },
+    k8s: {
+      title: "情境 C：提交訓練任務到 Managed Kubernetes，Pod 長時間停在 Pending",
+      first: "執行 <code>kubectl describe pod &lt;pod-name&gt;</code> 查看 Events 中的排程失敗原因。",
+      steps: [
+        "若報 <code>Insufficient nvidia.com/gpu</code>：檢查節點群組是否為 GPU 節點，以及 NVIDIA GPU Operator / Device Plugin 是否正常。",
+        "若報 PVC / Volume 錯誤：檢查 Nebius CSI Driver 與 Shared Filesystem 設定。",
+        "若節點資源已滿：檢查 Node Group 配額或擴展節點數量。"
+      ]
+    },
+    hw: {
+      title: "情境 D：監控告警顯示某節點 GPU 發生不可恢復硬體錯誤（如 Xid / ECC 錯誤）",
+      first: "依照 Shared Responsibility Model 與 Runbook：先隔離/排空節點（Cordon & Drain），重啟或替換節點，並將實體硬體問題上報（Escalate）給 Nebius 支援團隊。",
+      steps: [
+        "CloudOps 工程師負責執行 Runbook（隔離故障節點、避免新工作被排程上去、保存日誌）。",
+        "實體主機、機房硬體與實體 GPU 更換屬於 <strong>Nebius（Provider）的責任邊界</strong>。",
+        "不可自行嘗試修改底層實體硬體，應依流程開單升級處理。"
+      ]
+    }
+  };
+
+  function renderRb(key) {
+    const c = cases[key];
+    document.getElementById("rbContent").innerHTML = `
+      <h3 style="font-size:16px;margin-bottom:10px">${c.title}</h3>
+      <div class="callout cyan" style="margin-bottom:14px"><strong>考場第一步反射：</strong> ${c.first}</div>
+      <div class="runbook-steps">
+        ${c.steps.map((s, i) => `<div class="rb-step"><div class="rb-num">${i + 1}</div><div>${s}</div></div>`).join("")}
+      </div>
+    `;
+  }
+
+  document.querySelectorAll("#rbBtns .ctrl-btn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll("#rbBtns .ctrl-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      renderRb(b.dataset.rb);
+    };
+  });
+  renderRb("boot");
+}
+
+/* =========================================================
+   QUIZ SCENE RENDERER
+   ========================================================= */
+function renderQuizScene(stage, modKey, title, subtitle) {
+  const qs = ALL_QUIZZES[modKey];
+  const letters = ["A", "B", "C", "D"];
+
+  stage.innerHTML = `
+    <div class="scene-header">
+      <div class="scene-kicker">${modKey.toUpperCase()} · ENGLISH SCENARIO DRILL</div>
+      <h2 class="scene-title">${title}</h2>
+      <p class="scene-subtitle">${subtitle}</p>
+    </div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+    ${navFooterHTML()}
+  `;
+
+  const wrap = document.getElementById("quizWrap");
+  qs.forEach((q, qi) => {
+    const chosen = savedAnswers[q.id];
+    const card = document.createElement("div");
+    card.className = "quiz-card";
+
+    card.innerHTML = `
+      <div class="quiz-head">
+        <span class="quiz-tag">${q.tag}</span>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim)">Q${qi + 1}</span>
+      </div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((opt, oi) => {
+          let cls = "opt-btn";
+          if (chosen !== undefined) {
+            if (oi === q.ans) cls += " correct";
+            else if (oi === chosen) cls += " wrong";
+          }
+          return `<button class="${cls}" data-oi="${oi}"><span class="opt-key">${letters[oi]}.</span><span>${opt}</span></button>`;
+        }).join("")}
+      </div>
+      <div class="quiz-exp ${chosen !== undefined ? "show" : ""}">
+        <strong>${chosen === q.ans ? "✓ 正確！" : "✕ 解析："}</strong> ${q.exp}
+      </div>
+    `;
+
+    card.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.onclick = () => {
+        const oi = parseInt(btn.dataset.oi, 10);
+        savedAnswers[q.id] = oi;
+        saveAnswers();
+        renderQuizScene(stage, modKey, title, subtitle);
+      };
+    });
+
+    wrap.appendChild(card);
+  });
+}
+
+/* =========================================================
+   COMING SOON PLACEHOLDER
+   ========================================================= */
+function renderComingSoon(stage, chId) {
+  const info = {
+    coming_m2: { t: "Module 2: Platform Automation & Maintenance (~25%)", d: "將涵蓋 Terraform 基礎設施即程式碼、nebius CLI、計畫與非計畫維護（Graceful Drain）、網路與儲存效能診斷、GPU 健康事件與 Observability 監控堆疊。" },
+    coming_m3: { t: "Module 3: Security, Compliance & Billing (~20%)", d: "將涵蓋 Tenant / Project / Region 資源階層、IAM Group 與三大角色（Viewer / Editor / Owner）、Service Account、加密與 MysteryBox 密鑰管理、Shared Responsibility 與成本治理。" },
+    coming_m4: { t: "Module 4: Training & Inference Workloads (~20%)", d: "將涵蓋分散式訓練排程、Managed Slurm 與 Soperator（Slurm-on-Kubernetes）、無伺服器任務與推論端點部署、即時工作負載維運。" },
+    coming_mock: { t: "Timed Mock Exam (60 Minutes · 25 Questions)", d: "完全比照 Certiverse 正式考試節奏（60 分鐘、四選一全英文情境題），交卷後自動分析四大 Domain 弱項並導回對應視覺化單元。" }
+  }[chId];
+
+  stage.innerHTML = `
+    <div class="placeholder-box">
+      <div class="brand-tag">NEXT BATCH</div>
+      <h2>${info.t}</h2>
+      <p>${info.d}</p>
+      <p style="color:var(--cyan)">請先體驗 Module 0 與 Module 1 的互動動畫與解釋深度，確認風格合適後告訴我，我立刻補齊其餘所有模組與模擬考。</p>
+      <button class="ctrl-btn primary" style="margin-top:8px" onclick="selectModule('m0', 0)">回到 Module 0 開始學習</button>
+    </div>
+  `;
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.onclick = () => selectModule(btn.dataset.mod, 0);
+});
+document.getElementById("mobileMenuBtn").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebarBackdrop").classList.toggle("open");
+};
+document.getElementById("sidebarBackdrop").onclick = closeMobileMenu;
+updateScoreUI();
+renderTopbar();
+renderScene();
+</script>
+</body>
+</html>
